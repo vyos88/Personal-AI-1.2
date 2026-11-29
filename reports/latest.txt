@@ -1,41 +1,34 @@
-laptop41-doctor 20261129-005356 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa4356 2026-10-12)
+laptop41-doctor 20261129-005602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa4356 2026-10-12)
 
 === 0. Standby: Alpha serves from alpha-serv-01 ===
-  role.json says standby since 2026-11-29T00:25:33.2500852+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
+  role.json says standby since 2026-11-29T00:54:11.7165507+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
   ok: https://alpha-ai.uk/ answers 200, served from alpha-serv-01
-  PROBLEM: standby, but the backend runs here (pid 9424 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
-  PROBLEM: standby, but the site runs here (pid 9300 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
+  PROBLEM: standby, but the backend runs here (pid 15128 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
+  ok: no site here (port 4173 free)
   ok: no connector here
-  PROBLEM: automatic cover last ran 6 min ago and its task 'Alpha Standby' is not on this machine: nothing will run it again (queue standby-install, or stand this machine down)
+  ok: automatic cover: alpha-serv-01's Alpha did not answer (1 of 3) (1 min ago)
+  PROBLEM: automatic cover cannot see alpha-serv-01's Alpha at http://100.70.101.6:8001/health (it answered nothing) though alpha-ai.uk is served: it would cover in an outage and never hand back. Make alpha-serv-01's backend answer on its tailnet address
 
 === 7. Memory, disk, heaviest processes ===
   ok: 4.4 of 15.8 GB RAM free
   ok: C: 101.5 GB free
-  PROBLEM: CPU 99% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow
-  Memory Compression              754 MB  pid 3360
-  MsMpEng                         440 MB  pid 5144
-  python                          307 MB  pid 9424
-  ChatGPT                         286 MB  pid 13272
-  ChatGPT                         283 MB  pid 13328
+  ok: CPU 81% (Alpha holds GPU admission at 90%)
+  python                          656 MB  pid 15128
+  Memory Compression              509 MB  pid 3360
+  MsMpEng                         453 MB  pid 5144
+  ChatGPT                         285 MB  pid 13272
+  ChatGPT                         285 MB  pid 13328
   explorer                        234 MB  pid 8124
+  powershell                      233 MB  pid 15076
   codex                           185 MB  pid 14292
-  OneDrive                        169 MB  pid 15652
-  --- using the CPU, over 2.8s across 8 logical core(s): the processes it could measure account for 16.7% of the machine
-  git                            9.6% CPU   2.19s  pid 3952
-  powershell                     2.3% CPU   0.52s  pid 21428
-  OneDrive.Sync.Service          2.1% CPU   0.47s  pid 21104
-  OneDrive                       1.0% CPU   0.23s  pid 15652
-  powershell                     0.8% CPU   0.17s  pid 3764
-  ChatGPT                        0.7% CPU   0.16s  pid 7812
-  181 process(es) could not be measured, so the rows above are a floor and not the whole machine: svchost x83, conhost x15, powershell x7, python x6, node x5, cmd x3 (run the doctor as Administrator to see other accounts' process times)
 
 === SUMMARY ===
-  this pass took 19s
-  - standby, but the site runs here (pid 9300 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 1 run(s), since 2026-11-29T00:54:13)
-  - standby, but the backend runs here (pid 9424 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 1 run(s), since 2026-11-29T00:54:13)
-  - automatic cover last ran 6 min ago and its task 'Alpha Standby' is not on this machine: nothing will run it again (queue standby-install, or stand this machine down)  (open 1 run(s), since 2026-11-29T00:54:13)
-  - CPU 99% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow  (open 1 run(s), since 2026-11-29T00:54:13)
-  + fixed since last run: automatic cover cannot see alpha-serv-01's Alpha at http://100.70.101.6:8001/health (it answered nothing) though alpha-ai.uk is served: it would cover in an outage and never hand back. Make alpha-serv-01's backend answer on its tailnet address
+  this pass took 13s
+  - standby, but the backend runs here (pid 15128 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 2 run(s), since 2026-11-29T00:54:13)
+  - automatic cover cannot see alpha-serv-01's Alpha at http://100.70.101.6:8001/health (it answered nothing) though alpha-ai.uk is served: it would cover in an outage and never hand back. Make alpha-serv-01's backend answer on its tailnet address  (open 1 run(s), since 2026-11-29T00:56:14)
+  + fixed since last run: automatic cover last ran 6 min ago and its task 'Alpha Standby' is not on this machine: nothing will run it again (queue standby-install, or stand this machine down)
+  + fixed since last run: CPU 99% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow
+  + fixed since last run: standby, but the site runs here (pid 9300 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
   1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
