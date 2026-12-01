@@ -1,9 +1,16 @@
-﻿# laptop41 autopilot 20261201-221846
+﻿# laptop41 autopilot 20261201-222346
 
 Host: DESKTOP-41HPLCN   Alpha: C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software
 
 checkout c1aa4356 did NOT update (self-update exit 1): node.exe : self-update: working copy has uncommitted changes /     + FullyQualifiedErrorId : NativeCommandError; local changes:  M scripts/laptop41-doctor.ps1,  M test/laptop41-doctor.test.js, ?? scripts/alpha_song_cover_file.mjs, ?? scripts/alpha_song_cover_jobs.py, ?? scripts/alpha_song_cover_preview.mjs, ?? scripts/alpha_song_cover_preview.py, ?? scripts/alpha_song_cover_render.py, ?? scripts/run-worker1-gpu.ps1, ?? scripts/song-cover-preview-input.png, ?? scripts/song-cover-preview-output/, ?? scripts/worker1-gpu-demand.mjs, ?? scripts/worker1-gpu-demand.mjs.before-cover-preview, ?? scripts/worker1-gpu-demand.mjs.before-song-cover-colours, ?? scripts/worker1-small-output/, ?? scripts/worker1-small-render.py
 queue: 110 action(s) on control/laptop41, all of them already run
+
+## auto-data-sync-task-20261201-222346  data-sync (task 'Alpha Data Copy', run at 2026-12-01T22:20:41)  ->  0 (in step)   (2026-12-01T22:24:17, 0s)
+```
+DATA SYNC DESKTOP-41HPLCN 2026-12-01 22:20 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
+  nothing received
+  SENT 567 file(s), 12.5 MB written since 2026-12-01T22:06:34Z, to alpha-serv-01
+```
 
 ## auto-deck-audit-20261201-221846  deck-audit (Alpha)  ->  0 (20 working, 1 empty, 0 broken)   (2026-12-01T22:19:12, 0s)
 ```
@@ -325,10 +332,5 @@ WORKING crowpanel: answers with data (touch.bus.addresses 2, touch.firmware_diag
 DATA SYNC DESKTOP-41HPLCN 2026-12-01 20:59 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
   nothing received
   SENT 324 file(s), 8.5 MB written since 2026-12-01T20:54:45Z, to alpha-serv-01
-```
-
-## auto-deck-liveness-20261201-205905  deck-liveness (standing)  ->  2 (not every deck is live)   (2026-12-01T21:00:23, 1s)
-```
-DECK DOWN: backend (/health) -> nothing listens on 8001  [decks: all decks]
 ```
 
