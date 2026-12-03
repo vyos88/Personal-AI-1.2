@@ -1,5 +1,5 @@
 ﻿{
-    "at":  "2026-12-03T13:39:00.2310681+00:00",
+    "at":  "2026-12-03T13:44:02.3361060+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
                   "verdict":  "STANDBY BUT SERVING",
@@ -11,12 +11,12 @@
                  "detail":  "alpha-serv-01 serves Alpha; automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (1 min ago)"
              },
     "data":  {
-                 "state":  "OWED",
-                 "detail":  "sent 804 file(s) to alpha-serv-01 at 2026-12-03T13:30:42Z (8 min ago) (11 MB still to send)"
+                 "state":  "ON",
+                 "detail":  "sent 820 file(s) to alpha-serv-01 at 2026-12-03T13:40:42Z (3 min ago)"
              },
     "selfheal":  {
                      "state":  "OFF (standby)",
-                     "age_min":  7786,
+                     "age_min":  7791,
                      "repairs":  0,
                      "restarted":  "",
                      "snapshot":  "",
@@ -29,7 +29,7 @@
                                    "network, hardware, atlas: devices (/devices/network/topology)",
                                    "CrowPanel: display (LAN reads)"
                                ],
-                  "checked_at":  "2026-12-03T13:24:08.002331+00:00"
+                  "checked_at":  "2026-12-03T13:43:59.023477+00:00"
               },
     "sync":  "IN SYNC: this machine runs 904e705 of claude/frie...(30)"
 }
