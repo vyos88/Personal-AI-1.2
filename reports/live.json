@@ -1,5 +1,5 @@
 ﻿{
-    "at":  "2026-12-04T02:34:08.7291772+00:00",
+    "at":  "2026-12-04T02:39:30.7543200+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
                   "verdict":  "STANDBY BUT SERVING",
@@ -8,15 +8,15 @@
               },
     "role":  {
                  "role":  "STANDBY",
-                 "detail":  "alpha-serv-01 serves Alpha; automatic cover: alpha-serv-01\u0027s Alpha does not answer over the tailnet, but alpha-ai.uk is served (200): not covering, that would be two Alphas (1 min ago)"
+                 "detail":  "alpha-serv-01 serves Alpha; automatic cover: alpha-serv-01\u0027s Alpha does not answer over the tailnet, but alpha-ai.uk is served (200): not covering, that would be two Alphas (0 min ago)"
              },
     "data":  {
                  "state":  "ON",
-                 "detail":  "sent 854 file(s) to alpha-serv-01 at 2026-12-04T02:30:43Z (3 min ago)"
+                 "detail":  "sent 854 file(s) to alpha-serv-01 at 2026-12-04T02:30:43Z (8 min ago)"
              },
     "selfheal":  {
                      "state":  "OFF (standby)",
-                     "age_min":  8561,
+                     "age_min":  8567,
                      "repairs":  0,
                      "restarted":  "",
                      "snapshot":  "",
@@ -29,7 +29,7 @@
                                    "network, hardware, atlas: devices (/devices/network/topology)",
                                    "CrowPanel: display (LAN reads)"
                                ],
-                  "checked_at":  "2026-12-04T02:24:06.564053+00:00"
+                  "checked_at":  "2026-12-04T02:39:19.750179+00:00"
               },
     "sync":  "IN SYNC: this machine runs 904e705 of claude/frie...(30)"
 }
