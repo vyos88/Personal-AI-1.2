@@ -1,5 +1,5 @@
 ﻿{
-    "at":  "2026-12-04T08:19:04.5231039+00:00",
+    "at":  "2026-12-04T08:24:00.3301987+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
                   "verdict":  "STANDBY BUT SERVING",
@@ -11,12 +11,12 @@
                  "detail":  "alpha-serv-01 serves Alpha; automatic cover: alpha-serv-01\u0027s Alpha does not answer over the tailnet, but alpha-ai.uk is served (200): not covering, that would be two Alphas (1 min ago)"
              },
     "data":  {
-                 "state":  "OWED",
-                 "detail":  "sent 845 file(s) to alpha-serv-01 at 2026-12-04T08:10:42Z (8 min ago) (2 MB still to send)"
+                 "state":  "ON",
+                 "detail":  "sent 849 file(s) to alpha-serv-01 at 2026-12-04T08:20:44Z (3 min ago)"
              },
     "selfheal":  {
                      "state":  "OFF (standby)",
-                     "age_min":  8906,
+                     "age_min":  8911,
                      "repairs":  0,
                      "restarted":  "",
                      "snapshot":  "",
