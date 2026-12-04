@@ -1,24 +1,24 @@
 ﻿{
-    "at":  "2026-12-04T10:48:59.8533441+00:00",
+    "at":  "2026-12-04T10:54:10.6380366+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
-                  "verdict":  "STANDBY BUT SERVING",
-                  "detail":  "Alpha serves from alpha-serv-01: alpha-ai.uk 200; running HERE too: backend, site (two Alphas: queue alpha-standdown again, or alpha-standup to serve here)",
+                  "verdict":  "BACKEND UP",
+                  "detail":  "backend 200, site no answer, alpha-ai.uk 200; checked here because self-heal is not running",
                   "checked_by":  "this pass"
               },
     "role":  {
-                 "role":  "STANDBY",
-                 "detail":  "alpha-serv-01 serves Alpha; automatic cover: alpha-serv-01\u0027s Alpha does not answer over the tailnet, but alpha-ai.uk is served (200): not covering, that would be two Alphas (1 min ago)"
+                 "role":  "COVERING",
+                 "detail":  "this machine serves Alpha for alpha-serv-01 since 2026-12-04T10:53:13.893Z; automatic cover: alpha-serv-01\u0027s Alpha has not answered for 927 passes and alpha-ai.uk is down (no answer): covering (0 min ago)"
              },
     "data":  {
-                 "state":  "OWED",
-                 "detail":  "sent 575 file(s) to alpha-serv-01 at 2026-12-04T10:40:43Z (8 min ago) (3 MB still to send)"
+                 "state":  "ON",
+                 "detail":  "sent 847 file(s) to alpha-serv-01 at 2026-12-04T10:50:42Z (3 min ago)"
              },
     "selfheal":  {
-                     "state":  "OFF (standby)",
-                     "age_min":  9056,
+                     "state":  "STOPPED",
+                     "age_min":  9061,
                      "repairs":  0,
-                     "restarted":  "",
+                     "restarted":  "started its task again",
                      "snapshot":  "",
                      "unfinished":  "",
                      "why":  ""
@@ -29,7 +29,7 @@
                                    "network, hardware, atlas: devices (/devices/network/topology)",
                                    "CrowPanel: display (LAN reads)"
                                ],
-                  "checked_at":  "2026-12-04T10:34:00.556242+00:00"
+                  "checked_at":  "2026-12-04T10:54:02.041880+00:00"
               },
     "sync":  "IN SYNC: this machine runs 904e705 of claude/frie...(30)"
 }
