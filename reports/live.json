@@ -1,9 +1,9 @@
 ﻿{
-    "at":  "2026-12-05T14:04:06.7787454+00:00",
+    "at":  "2026-12-05T14:09:05.2523894+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
                   "verdict":  "STANDBY BUT SERVING",
-                  "detail":  "Alpha serves from alpha-serv-01: alpha-ai.uk 200; running HERE too: backend, site (two Alphas: queue alpha-standdown again, or alpha-standup to serve here)",
+                  "detail":  "Alpha serves from alpha-serv-01: alpha-ai.uk 200; running HERE too: backend (two Alphas: queue alpha-standdown again, or alpha-standup to serve here)",
                   "checked_by":  "this pass"
               },
     "role":  {
@@ -12,11 +12,11 @@
              },
     "data":  {
                  "state":  "OWED",
-                 "detail":  "sent 956 file(s) to alpha-serv-01 at 2026-12-05T13:50:48Z (13 min ago) (9 MB still to send)"
+                 "detail":  "sent 956 file(s) to alpha-serv-01 at 2026-12-05T13:50:48Z (18 min ago) (9 MB still to send)"
              },
     "selfheal":  {
                      "state":  "OFF (standby)",
-                     "age_min":  693,
+                     "age_min":  698,
                      "repairs":  0,
                      "restarted":  "",
                      "snapshot":  "",
