@@ -1,9 +1,35 @@
-﻿# laptop41 autopilot 20261205-143344
+﻿# laptop41 autopilot 20261205-143845
 
 Host: DESKTOP-41HPLCN   Alpha: C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software
 
 checkout c1aa43562 did NOT update (self-update exit 1): node.exe : self-update: working copy has uncommitted changes /     + FullyQualifiedErrorId : NativeCommandError; local changes:  M scripts/laptop41-doctor.ps1,  M test/laptop41-doctor.test.js, ?? scripts/alpha_song_cover_file.mjs, ?? scripts/alpha_song_cover_jobs.py, ?? scripts/alpha_song_cover_preview.mjs, ?? scripts/alpha_song_cover_preview.py, ?? scripts/alpha_song_cover_render.py, ?? scripts/run-worker1-gpu.ps1, ?? scripts/song-cover-preview-input.png, ?? scripts/song-cover-preview-output/, ?? scripts/worker1-gpu-demand.mjs, ?? scripts/worker1-gpu-demand.mjs.before-cover-preview, ?? scripts/worker1-gpu-demand.mjs.before-song-cover-colours, ?? scripts/worker1-small-output/, ?? scripts/worker1-small-render.py
 queue: 110 action(s) on control/laptop41, all of them already run
+
+## auto-deck-liveness-20261205-143845  deck-liveness (standing)  ->  2 (not every deck is live)   (2026-12-05T14:39:01, 11s)
+```
+DECKS: 2 live, 3 stale, 1 down, 1 static, 1 no feed
+DECK STALE: deck evidence (/hubs/pulse) -> the probe loop is not running (no cadence published)  [decks: alpha, terminal, spatial, embodiment, knowledge, core, reality, automation, apps, android, admin, atlas]
+    22/22 hub checks ok, report 143 s old, fresh for ? s
+DECK LIVE: command deck (/command-center/summary) -> manager and resources fresh  [decks: command]
+    manager snapshot 17 s old
+DECK STALE: devices (/devices/network/topology) -> no device has reported within its window (status waiting-for-heartbeat)  [decks: network, hardware, atlas]
+    39 device(s), newest heartbeat 4895701 s old, fresh for 90 s
+DECK LIVE: CrowPanel feed (/panel/crowpanel/state) -> feed live  [decks: CrowPanel]
+    assistant heartbeat 34 s old, live within 420 s
+DECK STALE: CrowPanel display (LAN reads) -> no panel has read the feed since the backend started  [decks: CrowPanel]
+DECK DOWN: site (https://127.0.0.1:4173) -> the site does not answer (no answer)  [decks: all UI decks]
+DECK STATIC: static decks -> no live data by design  [decks: educational, image-creator, video-creator]
+DECK NO FEED: Alpha Lite Deck (COM6) -> USB serial only, no network feed; never opened by this check  [decks: Alpha Lite Deck]
+receipt: C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory\local\deck-liveness\latest.json
+```
+
+## auto-data-sync-task-20261205-143845  data-sync (task 'Alpha Data Copy', run at 2026-12-05T14:30:41)  ->  0 (in step)   (2026-12-05T14:39:15, 0s)
+```
+DATA SYNC DESKTOP-41HPLCN 2026-12-05 14:30 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
+  nothing received
+  SENT 36 file(s), 94.7 MB written since 2026-12-05T14:20:42Z, to alpha-serv-01
+  PART of a backlog: 939 file(s), 15.9 MB still to send, from 2026-12-05T14:29:05Z; the next pass carries on
+```
 
 ## auto-deck-audit-20261205-143344  deck-audit (Alpha)  ->  0 (20 working, 1 empty, 0 broken)   (2026-12-05T14:33:59, 0s)
 ```
@@ -305,20 +331,5 @@ WORKING terminal: answers with data (logs 47)
 WORKING hubs (deck evidence): answers with data (assistant_loop.latest.recommendations 4, devices.connected_names 0, devices.disconnected_names 0, devices.statements 0)
 WORKING music playlist: answers with data (songs 96)  [songs-mp3: 87 of 87 songs have their MP3; made 0 now, 0 failed, 0 waiting]
 WORKING crowpanel: answers with data (touch.bus.addresses 2, touch.firmware_diagnostics 4)
-```
-
-## auto-data-sync-task-20261205-131344  data-sync (task 'Alpha Data Copy', run at 2026-12-05T13:10:41)  ->  0 (in step)   (2026-12-05T13:13:59, 0s)
-```
-DATA SYNC DESKTOP-41HPLCN 2026-12-05 13:10 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
-  nothing received
-  SENT 974 file(s), 27.3 MB written since 2026-12-05T12:57:33Z, to alpha-serv-01
-```
-
-## auto-data-sync-task-20261205-130845  data-sync (task 'Alpha Data Copy', run at 2026-12-05T13:00:41)  ->  0 (in step)   (2026-12-05T13:09:25, 0s)
-```
-DATA SYNC DESKTOP-41HPLCN 2026-12-05 13:00 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
-  nothing received
-  SENT 33 file(s), 100.0 MB written since 2026-12-05T12:50:42Z, to alpha-serv-01
-  PART of a backlog: 936 file(s), 9.6 MB still to send, from 2026-12-05T12:57:33Z; the next pass carries on
 ```
 
