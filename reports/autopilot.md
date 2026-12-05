@@ -1,9 +1,17 @@
-﻿# laptop41 autopilot 20261205-021345
+﻿# laptop41 autopilot 20261205-022845
 
 Host: DESKTOP-41HPLCN   Alpha: C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software
 
 checkout c1aa43562 did NOT update (self-update exit 1): node.exe : self-update: working copy has uncommitted changes /     + FullyQualifiedErrorId : NativeCommandError; local changes:  M scripts/laptop41-doctor.ps1,  M test/laptop41-doctor.test.js, ?? scripts/alpha_song_cover_file.mjs, ?? scripts/alpha_song_cover_jobs.py, ?? scripts/alpha_song_cover_preview.mjs, ?? scripts/alpha_song_cover_preview.py, ?? scripts/alpha_song_cover_render.py, ?? scripts/run-worker1-gpu.ps1, ?? scripts/song-cover-preview-input.png, ?? scripts/song-cover-preview-output/, ?? scripts/worker1-gpu-demand.mjs, ?? scripts/worker1-gpu-demand.mjs.before-cover-preview, ?? scripts/worker1-gpu-demand.mjs.before-song-cover-colours, ?? scripts/worker1-small-output/, ?? scripts/worker1-small-render.py
 queue: 110 action(s) on control/laptop41, all of them already run
+
+## auto-data-sync-task-20261205-022845  data-sync (task 'Alpha Data Copy', run at 2026-12-05T02:20:41)  ->  0 (in step)   (2026-12-05T02:29:06, 0s)
+```
+DATA SYNC DESKTOP-41HPLCN 2026-12-05 02:20 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
+  nothing received
+  SENT 848 file(s), 99.7 MB written since 2026-12-05T02:10:42Z, to alpha-serv-01
+  PART of a backlog: 3 file(s), 4.4 MB still to send, from 2026-12-05T02:20:52Z; the next pass carries on
+```
 
 ## auto-data-sync-task-20261205-021345  data-sync (task 'Alpha Data Copy', run at 2026-12-05T02:10:41)  ->  0 (in step)   (2026-12-05T02:14:01, 0s)
 ```
@@ -238,12 +246,5 @@ WORKING terminal: answers with data (logs 100)
 WORKING hubs (deck evidence): answers with data (assistant_loop.latest.recommendations 4, devices.connected_names 0, devices.disconnected_names 0, devices.statements 0)
 WORKING music playlist: answers with data (songs 96)  [songs-mp3: 87 of 87 songs have their MP3; made 0 now, 0 failed, 0 waiting]
 WORKING crowpanel: answers with data (touch.bus.addresses 2, touch.firmware_diagnostics 4)
-```
-
-## auto-data-sync-task-20261204-235345  data-sync (task 'Alpha Data Copy', run at 2026-12-04T23:50:41)  ->  0 (in step)   (2026-12-04T23:54:05, 0s)
-```
-DATA SYNC DESKTOP-41HPLCN 2026-12-04 23:50 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
-  nothing received
-  SENT 850 file(s), 17.8 MB written since 2026-12-04T23:40:44Z, to alpha-serv-01
 ```
 
