@@ -1,13 +1,13 @@
-﻿# Alpha is STANDBY BUT SERVING - DESKTOP-41HPLCN, 2026-12-06 14:34 +00:00
+﻿# Alpha is STANDBY - DESKTOP-41HPLCN, 2026-12-06 14:39 +00:00
 
 Written every autopilot pass (5 minutes), whether or not anything changed.
 
 | Check | State | Detail |
 |---|---|---|
-| Alpha (backend, site, alpha-ai.uk) | STANDBY BUT SERVING | Alpha serves from alpha-serv-01: alpha-ai.uk 200; running HERE too: backend (two Alphas: queue alpha-standdown again, or alpha-standup to serve here) (checked by this pass) |
-| Role | STANDBY | alpha-serv-01 serves Alpha; automatic cover: alpha-serv-01's Alpha did not answer (2 of 3) (1 min ago) |
-| Data copy | OWED | sent 1156 file(s) to alpha-serv-01 at 2026-12-06T14:30:42Z (3 min ago) (93 MB still to send) |
+| Alpha (backend, site, alpha-ai.uk) | STANDBY | Alpha serves from alpha-serv-01: alpha-ai.uk 200; nothing of Alpha runs here (checked by this pass) |
+| Role | STANDBY | alpha-serv-01 serves Alpha; automatic cover: alpha-serv-01's Alpha answers (1 min ago) |
+| Data copy | OWED | sent 1156 file(s) to alpha-serv-01 at 2026-12-06T14:30:42Z (8 min ago) (93 MB still to send) |
 | Repair agent (self-heal) | OFF (standby) | off on purpose: another machine serves Alpha |
-| Decks | 3 stale, 1 live, 1 down, 1 static, 1 no feed | not live: alpha, terminal, spatial, embodiment, knowledge, core, reality, automation, apps, android, admin, atlas: deck evidence (/hubs/pulse); network, hardware, atlas: devices (/devices/network/topology); CrowPanel: display (LAN reads); all UI decks: site (https://127.0.0.1:4173) (checked 2026-12-06T14:24:09.542062+00:00 (9 min ago)) |
+| Decks | 3 stale, 1 live, 1 down, 1 static, 1 no feed | not live: alpha, terminal, spatial, embodiment, knowledge, core, reality, automation, apps, android, admin, atlas: deck evidence (/hubs/pulse); network, hardware, atlas: devices (/devices/network/topology); CrowPanel: display (LAN reads); all UI decks: site (https://127.0.0.1:4173) (checked 2026-12-06T14:24:09.542062+00:00 (14 min ago)) |
 | Live sync | IN SYNC | IN SYNC: this machine runs 36f6791 of claude/frie...(30) |
 
