@@ -1,13 +1,13 @@
-﻿# Alpha is STANDBY BUT SERVING - DESKTOP-41HPLCN, 2026-12-07 14:30 +00:00
+﻿# Alpha is STANDBY BUT SERVING - DESKTOP-41HPLCN, 2026-12-07 14:35 +00:00
 
 Written every autopilot pass (5 minutes), whether or not anything changed.
 
 | Check | State | Detail |
 |---|---|---|
 | Alpha (backend, site, alpha-ai.uk) | STANDBY BUT SERVING | Alpha serves from alpha-serv-01: alpha-ai.uk 200; running HERE too: backend, site (two Alphas: queue alpha-standdown again, or alpha-standup to serve here) (checked by this pass) |
-| Role | STANDBY | alpha-serv-01 serves Alpha; automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (0 min ago) |
-| Data copy | OWED | sent 1240 file(s) to alpha-serv-01 at 2026-12-07T14:20:47Z (9 min ago) (16 MB still to send) |
+| Role | STANDBY | alpha-serv-01 serves Alpha; automatic cover: alpha-serv-01's Alpha did not answer (1 of 3) (0 min ago) |
+| Data copy | ON | sent 1259 file(s) to alpha-serv-01 at 2026-12-07T14:30:46Z (4 min ago) |
 | Repair agent (self-heal) | OFF (standby) | off on purpose: another machine serves Alpha |
-| Decks | 3 live, 1 stale, 1 down, 1 static, 1 no feed | not live: network, hardware, atlas: devices (/devices/network/topology); CrowPanel: feed (/panel/crowpanel/state) (checked 2026-12-07T14:15:32.117982+00:00 (14 min ago)) |
+| Decks | 1 degraded, 2 live, 2 stale, 1 static, 1 no feed | not live: alpha, terminal, spatial, embodiment, knowledge, core, reality, automation, apps, android, admin, atlas: deck evidence (/hubs/pulse); network, hardware, atlas: devices (/devices/network/topology); CrowPanel: display (LAN reads) (checked 2026-12-07T14:35:03.228749+00:00 (0 min ago)) |
 | Live sync | IN SYNC | IN SYNC: this machine runs 36f6791 of claude/frie...(30) |
 
