@@ -1,38 +1,32 @@
-laptop41-doctor 20261207-095607 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+laptop41-doctor 20261207-101104 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
 
 === 0. Standby: Alpha serves from alpha-serv-01 ===
   role.json says standby since 2026-12-07T09:55:49.9152742+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
   ok: https://alpha-ai.uk/ answers 200, served from alpha-serv-01
-  ok: no backend here (port 8001 free)
+  PROBLEM: standby, but the backend runs here (pid 19512 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
   ok: no site here (port 4173 free)
   ok: no connector here
-  ok: automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (2 min ago)
+  ok: automatic cover: alpha-serv-01's Alpha does not answer over the tailnet, but alpha-ai.uk is served (200): not covering, that would be two Alphas (0 min ago)
+  PROBLEM: automatic cover cannot see alpha-serv-01's Alpha at http://100.70.101.6:8001/health (it answered nothing) though alpha-ai.uk is served: it would cover in an outage and never hand back. Make alpha-serv-01's backend answer on its tailnet address
 
 === 7. Memory, disk, heaviest processes ===
-  ok: 3.1 of 15.8 GB RAM free
-  ok: C: 100.4 GB free
-  PROBLEM: CPU 94% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow
-  Memory Compression              576 MB  pid 3360
-  MsMpEng                         393 MB  pid 5144
-  chrome                          345 MB  pid 9024
-  chrome                          310 MB  pid 23912
+  ok: 3 of 15.8 GB RAM free
+  ok: C: 100.6 GB free
+  ok: CPU 87% (Alpha holds GPU admission at 90%)
+  Memory Compression              560 MB  pid 3360
+  MsMpEng                         400 MB  pid 5144
+  chrome                          346 MB  pid 9024
+  chrome                          311 MB  pid 23912
   ChatGPT                         276 MB  pid 2760
-  ChatGPT                         274 MB  pid 16440
+  ChatGPT                         273 MB  pid 16440
   explorer                        241 MB  pid 8124
   codex                           225 MB  pid 14292
-  --- using the CPU, over 3.1s across 8 logical core(s): the processes it could measure account for 29% of the machine
-  chrome                        14.0% CPU   3.48s  pid 23912
-  python                         8.6% CPU   2.14s  pid 15760
-  chrome                         3.1% CPU   0.78s  pid 12132
-  powershell                     1.8% CPU   0.44s  pid 6748
-  tailscale-ipn                  0.8% CPU   0.20s  pid 18940
-  codex                          0.2% CPU   0.05s  pid 14292
-  178 process(es) could not be measured, so the rows above are a floor and not the whole machine: svchost x84, conhost x13, powershell x7, python x6, cmd x3, node x3 (run the doctor as Administrator to see other accounts' process times)
 
 === SUMMARY ===
-  this pass took 36s
-  - CPU 94% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow  (open 2 run(s), since 2026-12-07T09:41:39)
-  + fixed since last run: standby, but the backend runs here (pid 21540 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
+  this pass took 38s
+  - standby, but the backend runs here (pid 19512 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 1 run(s), since 2026-12-07T10:11:39)
+  - automatic cover cannot see alpha-serv-01's Alpha at http://100.70.101.6:8001/health (it answered nothing) though alpha-ai.uk is served: it would cover in an outage and never hand back. Make alpha-serv-01's backend answer on its tailnet address  (open 1 run(s), since 2026-12-07T10:11:39)
+  + fixed since last run: CPU 94% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
   1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
