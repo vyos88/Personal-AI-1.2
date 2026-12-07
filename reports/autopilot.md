@@ -1,9 +1,16 @@
-﻿# laptop41 autopilot 20261207-045852
+﻿# laptop41 autopilot 20261207-050355
 
 Host: DESKTOP-41HPLCN   Alpha: C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software
 
 checkout c1aa43562 did NOT update (self-update exit 1): node.exe : self-update: working copy has uncommitted changes /     + FullyQualifiedErrorId : NativeCommandError; local changes:  M scripts/laptop41-doctor.ps1,  M test/laptop41-doctor.test.js, ?? scripts/alpha_song_cover_file.mjs, ?? scripts/alpha_song_cover_jobs.py, ?? scripts/alpha_song_cover_preview.mjs, ?? scripts/alpha_song_cover_preview.py, ?? scripts/alpha_song_cover_render.py, ?? scripts/run-worker1-gpu.ps1, ?? scripts/song-cover-preview-input.png, ?? scripts/song-cover-preview-output/, ?? scripts/worker1-gpu-demand.mjs, ?? scripts/worker1-gpu-demand.mjs.before-cover-preview, ?? scripts/worker1-gpu-demand.mjs.before-song-cover-colours, ?? scripts/worker1-small-output/, ?? scripts/worker1-small-render.py
 queue: 110 action(s) on control/laptop41, all of them already run
+
+## auto-data-sync-task-20261207-050355  data-sync (task 'Alpha Data Copy', run at 2026-12-07T05:00:41)  ->  0 (in step)   (2026-12-07T05:06:10, 0s)
+```
+DATA SYNC DESKTOP-41HPLCN 2026-12-07 05:00 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
+  nothing received
+  not serving here, and nothing unsent from when it did: nothing to send
+```
 
 ## auto-deck-audit-20261207-045852  deck-audit (Alpha)  ->  0 (21 working, 0 empty, 0 broken)   (2026-12-07T05:00:00, 0s)
 ```
@@ -300,10 +307,5 @@ receipt: C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory\local\deck-liveness\
 on 'STARLINK' while 'Starlink V' is visible: rejoining it with its saved profile
 rejoin: Success (-48 dBm)
 on 'Starlink V'; standby: Alpha serves from the primary, so the backend here stays off
-```
-
-## auto-deck-liveness-20261207-032350  deck-liveness (standing)  ->  2 (not every deck is live)   (2026-12-07T03:24:53, 1s)
-```
-DECK DOWN: backend (/health) -> nothing listens on 8001  [decks: all decks]
 ```
 
