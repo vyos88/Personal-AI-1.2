@@ -1,13 +1,13 @@
-﻿# Alpha is STANDBY BUT SERVING - DESKTOP-41HPLCN, 2026-12-07 04:15 +00:00
+﻿# Alpha is STANDBY BUT SERVING - DESKTOP-41HPLCN, 2026-12-07 04:20 +00:00
 
 Written every autopilot pass (5 minutes), whether or not anything changed.
 
 | Check | State | Detail |
 |---|---|---|
-| Alpha (backend, site, alpha-ai.uk) | STANDBY BUT SERVING | Alpha serves from alpha-serv-01: alpha-ai.uk 200; running HERE too: backend (two Alphas: queue alpha-standdown again, or alpha-standup to serve here) (checked by this pass) |
-| Role | STANDBY | alpha-serv-01 serves Alpha; automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (0 min ago) |
-| Data copy | ON | sent 1260 file(s) to alpha-serv-01 at 2026-12-07T04:01:05Z (14 min ago) |
+| Alpha (backend, site, alpha-ai.uk) | STANDBY BUT SERVING | Alpha serves from alpha-serv-01: alpha-ai.uk 200; running HERE too: site (two Alphas: queue alpha-standdown again, or alpha-standup to serve here) (checked by this pass) |
+| Role | STANDBY | alpha-serv-01 serves Alpha; automatic cover: alpha-serv-01's Alpha answers (0 min ago) |
+| Data copy | ON | sent 1257 file(s) to alpha-serv-01 at 2026-12-07T04:10:52Z (9 min ago) |
 | Repair agent (self-heal) | OFF (standby) | off on purpose: another machine serves Alpha |
-| Decks | 1 degraded, 2 live, 2 stale, 1 static, 1 no feed | not live: alpha, terminal, spatial, embodiment, knowledge, core, reality, automation, apps, android, admin, atlas: deck evidence (/hubs/pulse); network, hardware, atlas: devices (/devices/network/topology); CrowPanel: display (LAN reads) (checked 2026-12-07T04:00:30.139713+00:00 (14 min ago)) |
+| Decks | 1 degraded, 2 live, 2 stale, 1 static, 1 no feed | not live: alpha, terminal, spatial, embodiment, knowledge, core, reality, automation, apps, android, admin, atlas: deck evidence (/hubs/pulse); network, hardware, atlas: devices (/devices/network/topology); CrowPanel: display (LAN reads) (checked 2026-12-07T04:00:30.139713+00:00 (19 min ago)) |
 | Live sync | IN SYNC | IN SYNC: this machine runs 36f6791 of claude/frie...(30) |
 
