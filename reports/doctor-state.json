@@ -1,14 +1,10 @@
 {
     "cloudSeen":  "29c89472be5a6808facc560da4e6339572d9ac89",
-    "lastRun":  "2026-12-07T18:11:31",
+    "lastRun":  "2026-12-07T18:26:31",
     "handoffSeen":  "932c8eb8a92d3e846c8b3ba8f74c3e2979facae9",
     "open":  {
-                 "standby, but the site runs here (pid # node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here":  {
-                                                                                                                                                     "since":  "2026-12-07T17:56:45",
-                                                                                                                                                     "runs":  2,
-                                                                                                                                                     "text":  "standby, but the site runs here (pid 19596 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here"
-                                                                                                                                                 }
+
              },
-    "lastPost":  "2026-12-07T18:11:31",
+    "lastPost":  "2026-12-07T18:26:31",
     "relay":  "relayed status/cloud 29c8947"
 }
