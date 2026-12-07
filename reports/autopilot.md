@@ -1,9 +1,40 @@
-﻿# laptop41 autopilot 20261207-031847
+﻿# laptop41 autopilot 20261207-032850
 
 Host: DESKTOP-41HPLCN   Alpha: C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software
 
 checkout c1aa43562 did NOT update (self-update exit 1): node.exe : self-update: working copy has uncommitted changes /     + FullyQualifiedErrorId : NativeCommandError; local changes:  M scripts/laptop41-doctor.ps1,  M test/laptop41-doctor.test.js, ?? scripts/alpha_song_cover_file.mjs, ?? scripts/alpha_song_cover_jobs.py, ?? scripts/alpha_song_cover_preview.mjs, ?? scripts/alpha_song_cover_preview.py, ?? scripts/alpha_song_cover_render.py, ?? scripts/run-worker1-gpu.ps1, ?? scripts/song-cover-preview-input.png, ?? scripts/song-cover-preview-output/, ?? scripts/worker1-gpu-demand.mjs, ?? scripts/worker1-gpu-demand.mjs.before-cover-preview, ?? scripts/worker1-gpu-demand.mjs.before-song-cover-colours, ?? scripts/worker1-small-output/, ?? scripts/worker1-small-render.py
 queue: 110 action(s) on control/laptop41, all of them already run
+
+## auto-home-wifi-20261207-032850  home-wifi (standing)  ->  0 (none)   (2026-12-07T03:30:22, 77s)
+```
+on 'STARLINK' while 'Starlink V' is visible: rejoining it with its saved profile
+rejoin: Success (-48 dBm)
+on 'Starlink V'; standby: Alpha serves from the primary, so the backend here stays off
+```
+
+## auto-deck-liveness-20261207-032350  deck-liveness (standing)  ->  2 (not every deck is live)   (2026-12-07T03:24:53, 1s)
+```
+DECK DOWN: backend (/health) -> nothing listens on 8001  [decks: all decks]
+```
+
+## auto-data-sync-task-20261207-032350  data-sync (task 'Alpha Data Copy', run at 2026-12-07T03:20:41)  ->  0 (in step)   (2026-12-07T03:25:05, 0s)
+```
+DATA SYNC DESKTOP-41HPLCN 2026-12-07 03:20 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
+  nothing received
+  not serving here, and nothing unsent from when it did: nothing to send
+```
+
+## auto-deck-liveness-20261207-032350  deck-liveness (standing)  ->  2 (not every deck is live)   (2026-12-07T03:24:53, 1s)
+```
+DECK DOWN: backend (/health) -> nothing listens on 8001  [decks: all decks]
+```
+
+## auto-data-sync-task-20261207-032350  data-sync (task 'Alpha Data Copy', run at 2026-12-07T03:20:41)  ->  0 (in step)   (2026-12-07T03:25:05, 0s)
+```
+DATA SYNC DESKTOP-41HPLCN 2026-12-07 03:20 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
+  nothing received
+  not serving here, and nothing unsent from when it did: nothing to send
+```
 
 ## auto-data-sync-task-20261207-031847  data-sync (task 'Alpha Data Copy', run at 2026-12-07T03:10:41)  ->  0 (in step)   (2026-12-07T03:20:39, 0s)
 ```
@@ -256,97 +287,5 @@ DATA SYNC DESKTOP-41HPLCN 2026-12-07 02:10 (memory\ at C:\Users\Vyo\Downloads\Vy
   nothing received
   SENT 1223 file(s), 98.9 MB written since 2026-12-07T01:02:15Z, to alpha-serv-01
   PART of a backlog: 50 file(s), 13.1 MB still to send, from 2026-12-07T02:12:46Z; the next pass carries on
-```
-
-## auto-deck-audit-20261207-020850  deck-audit (Alpha)  ->  0 (21 working, 0 empty, 0 broken)   (2026-12-07T02:09:55, 0s)
-```
-DECK AUDIT by Alpha on DESKTOP-41HPLCN at 2026-12-07T02:07:23.269082+00:00: 21 working, 0 empty, 0 broken
-WORKING avatar: answers with data (animation_contract.animations 0, animation_contract.missing_actions 4, presence.available_channels 1, profile.visual_contract.palette 4)
-WORKING command: answers with data (attention 6)
-WORKING control-center: answers with data (11 field(s))
-WORKING devices: answers with data (boards 9)
-WORKING operations: answers with data (events 20)
-WORKING memory: answers with data (gaps 2, sources 7)
-WORKING core: answers with data (blockers 1, metacognition.gaps 3)
-WORKING beta-assistant: answers with data (allowed_tasks 5, detected_ports 0, restricted_tasks 5)
-WORKING coding: answers with data (idea_method 8, languages.embedded 3, languages.javascript 5, languages.powershell 3)
-WORKING extensions: answers with data (safeguards 5, skills.sources 5)
-WORKING virtual-reality: answers with data (projection.axes 5, projection.camera_evidence_blocks 0, projection.measurement_quality.protocols 7, projection.rf_map.edges 3)
-WORKING automation: answers with data (items 5)
-WORKING learning: answers with data (queued_jobs 0)
-WORKING diagnostics: answers with data (discovered 4, registry_summary.connected_names 4, registry_summary.disconnected_names 0, registry_summary.statements 4)
-WORKING kol-kos: answers with data (system.boolean_algebra.operators 7, system.opcodes 23, system.routing_tiers 4, ternary_model.states 3)
-WORKING phone: answers with data (7 field(s))
-WORKING network: answers with data (links 39, nodes 39, resources.awaiting_first_heartbeat 29, resources.capability_set 0)
-WORKING terminal: answers with data (logs 49)
-WORKING hubs (deck evidence): answers with data (assistant_loop.latest.recommendations 3, devices.connected_names 4, devices.disconnected_names 0, devices.statements 4)
-WORKING music playlist: answers with data (songs 96)  [songs-mp3: 87 of 87 songs have their MP3; made 0 now, 0 failed, 0 waiting]
-WORKING crowpanel: answers with data (touch.bus.addresses 2, touch.firmware_diagnostics 4)
-```
-
-## auto-data-sync-task-20261207-020348  data-sync (task 'Alpha Data Copy', run at 2026-12-07T02:00:41)  ->  0 (in step)   (2026-12-07T02:05:33, 0s)
-```
-DATA SYNC DESKTOP-41HPLCN 2026-12-07 02:00 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
-  nothing received
-  not serving here, and nothing unsent from when it did: nothing to send
-```
-
-## auto-deck-audit-20261207-015847  deck-audit (Alpha)  ->  0 (21 working, 0 empty, 0 broken)   (2026-12-07T02:00:01, 0s)
-```
-DECK AUDIT by Alpha on DESKTOP-41HPLCN at 2026-12-07T01:56:42.615644+00:00: 21 working, 0 empty, 0 broken
-WORKING avatar: answers with data (animation_contract.animations 0, animation_contract.missing_actions 4, presence.available_channels 1, profile.visual_contract.palette 4)
-WORKING command: answers with data (attention 6)
-WORKING control-center: answers with data (11 field(s))
-WORKING devices: answers with data (boards 9)
-WORKING operations: answers with data (events 20)
-WORKING memory: answers with data (gaps 2, sources 7)
-WORKING core: answers with data (blockers 1, metacognition.gaps 3)
-WORKING beta-assistant: answers with data (allowed_tasks 5, detected_ports 0, restricted_tasks 5)
-WORKING coding: answers with data (idea_method 8, languages.embedded 3, languages.javascript 5, languages.powershell 3)
-WORKING extensions: answers with data (safeguards 5, skills.sources 5)
-WORKING virtual-reality: answers with data (projection.axes 5, projection.camera_evidence_blocks 0, projection.measurement_quality.protocols 7, projection.rf_map.edges 3)
-WORKING automation: answers with data (items 5)
-WORKING learning: answers with data (queued_jobs 0)
-WORKING diagnostics: answers with data (discovered 4, registry_summary.connected_names 4, registry_summary.disconnected_names 0, registry_summary.statements 4)
-WORKING kol-kos: answers with data (system.boolean_algebra.operators 7, system.opcodes 23, system.routing_tiers 4, ternary_model.states 3)
-WORKING phone: answers with data (7 field(s))
-WORKING network: answers with data (links 39, nodes 39, resources.awaiting_first_heartbeat 29, resources.capability_set 0)
-WORKING terminal: answers with data (logs 50)
-WORKING hubs (deck evidence): answers with data (assistant_loop.latest.recommendations 3, devices.connected_names 4, devices.disconnected_names 0, devices.statements 4)
-WORKING music playlist: answers with data (songs 96)  [songs-mp3: 87 of 87 songs have their MP3; made 0 now, 0 failed, 0 waiting]
-WORKING crowpanel: answers with data (touch.bus.addresses 2, touch.firmware_diagnostics 4)
-```
-
-## auto-data-sync-task-20261207-015350  data-sync (task 'Alpha Data Copy', run at 2026-12-07T01:50:41)  ->  0 (in step)   (2026-12-07T01:55:11, 0s)
-```
-DATA SYNC DESKTOP-41HPLCN 2026-12-07 01:50 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
-  nothing received
-  not serving here, and nothing unsent from when it did: nothing to send
-```
-
-## auto-deck-audit-20261207-014847  deck-audit (Alpha)  ->  0 (21 working, 0 empty, 0 broken)   (2026-12-07T01:49:50, 0s)
-```
-DECK AUDIT by Alpha on DESKTOP-41HPLCN at 2026-12-07T01:46:16.722089+00:00: 21 working, 0 empty, 0 broken
-WORKING avatar: answers with data (animation_contract.animations 0, animation_contract.missing_actions 4, presence.available_channels 1, profile.visual_contract.palette 4)
-WORKING command: answers with data (attention 6)
-WORKING control-center: answers with data (11 field(s))
-WORKING devices: answers with data (boards 9)
-WORKING operations: answers with data (events 20)
-WORKING memory: answers with data (gaps 2, sources 7)
-WORKING core: answers with data (blockers 1, metacognition.gaps 3)
-WORKING beta-assistant: answers with data (allowed_tasks 5, detected_ports 0, restricted_tasks 5)
-WORKING coding: answers with data (idea_method 8, languages.embedded 3, languages.javascript 5, languages.powershell 3)
-WORKING extensions: answers with data (safeguards 5, skills.sources 5)
-WORKING virtual-reality: answers with data (projection.axes 5, projection.camera_evidence_blocks 0, projection.measurement_quality.protocols 7, projection.rf_map.edges 3)
-WORKING automation: answers with data (items 5)
-WORKING learning: answers with data (queued_jobs 0)
-WORKING diagnostics: answers with data (discovered 4, registry_summary.connected_names 4, registry_summary.disconnected_names 0, registry_summary.statements 4)
-WORKING kol-kos: answers with data (system.boolean_algebra.operators 7, system.opcodes 23, system.routing_tiers 4, ternary_model.states 3)
-WORKING phone: answers with data (7 field(s))
-WORKING network: answers with data (links 39, nodes 39, resources.awaiting_first_heartbeat 29, resources.capability_set 0)
-WORKING terminal: answers with data (logs 49)
-WORKING hubs (deck evidence): answers with data (assistant_loop.latest.recommendations 3, devices.connected_names 4, devices.disconnected_names 0, devices.statements 4)
-WORKING music playlist: answers with data (songs 96)  [songs-mp3: 87 of 87 songs have their MP3; made 0 now, 0 failed, 0 waiting]
-WORKING crowpanel: answers with data (touch.bus.addresses 2, touch.firmware_diagnostics 4)
 ```
 
