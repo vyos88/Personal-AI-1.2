@@ -1,30 +1,38 @@
-laptop41-doctor 20261207-035606 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+laptop41-doctor 20261207-041107 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
 
 === 0. Standby: Alpha serves from alpha-serv-01 ===
-  role.json says standby since 2026-12-07T03:55:05.6868262+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
+  role.json says standby since 2026-12-07T04:06:03.0192116+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
   ok: https://alpha-ai.uk/ answers 200, served from alpha-serv-01
-  ok: no backend here (port 8001 free)
+  PROBLEM: standby, but the backend runs here (pid 1996 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
   ok: no site here (port 4173 free)
   ok: no connector here
-  ok: automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (3 min ago)
+  ok: automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (0 min ago)
 
 === 7. Memory, disk, heaviest processes ===
-  ok: 3.3 of 15.8 GB RAM free
-  ok: C: 101.9 GB free
-  ok: CPU 79% (Alpha holds GPU admission at 90%)
-  Memory Compression              447 MB  pid 3360
-  MsMpEng                         384 MB  pid 5144
-  chrome                          340 MB  pid 9024
+  ok: 2.7 of 15.8 GB RAM free
+  ok: C: 101.7 GB free
+  PROBLEM: CPU 100% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow
+  python                          649 MB  pid 1996
+  Memory Compression              423 MB  pid 3360
+  MsMpEng                         381 MB  pid 5144
+  chrome                          341 MB  pid 9024
   chrome                          323 MB  pid 23912
-  ChatGPT                         278 MB  pid 2760
-  ChatGPT                         278 MB  pid 16440
+  ChatGPT                         279 MB  pid 16440
+  ChatGPT                         279 MB  pid 2760
   explorer                        234 MB  pid 8124
-  codex                           228 MB  pid 14292
+  --- using the CPU, over 3.1s across 8 logical core(s): the processes it could measure account for 28.3% of the machine
+  chrome                        14.1% CPU   3.48s  pid 23912
+  python                         8.6% CPU   2.12s  pid 15760
+  chrome                         3.3% CPU   0.81s  pid 12132
+  powershell                     1.5% CPU   0.36s  pid 22684
+  chrome                         0.3% CPU   0.06s  pid 10940
+  chrome                         0.2% CPU   0.05s  pid 9024
+  176 process(es) could not be measured, so the rows above are a floor and not the whole machine: svchost x86, conhost x11, python x6, powershell x6, cmd x3, csrss x2 (run the doctor as Administrator to see other accounts' process times)
 
 === SUMMARY ===
-  this pass took 33s
-  ok: no problems found
-  + fixed since last run: standby, but the backend runs here (pid 10492 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
+  this pass took 46s
+  - standby, but the backend runs here (pid 1996 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 1 run(s), since 2026-12-07T04:11:50)
+  - CPU 100% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow  (open 1 run(s), since 2026-12-07T04:11:50)
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
   1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
