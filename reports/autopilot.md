@@ -1,9 +1,18 @@
-﻿# laptop41 autopilot 20261207-190848
+﻿# laptop41 autopilot 20261207-191348
 
 Host: DESKTOP-41HPLCN   Alpha: C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software
 
 checkout c1aa43562 did NOT update (self-update exit 1): node.exe : self-update: working copy has uncommitted changes /     + FullyQualifiedErrorId : NativeCommandError; local changes:  M scripts/laptop41-doctor.ps1,  M test/laptop41-doctor.test.js, ?? scripts/alpha_song_cover_file.mjs, ?? scripts/alpha_song_cover_jobs.py, ?? scripts/alpha_song_cover_preview.mjs, ?? scripts/alpha_song_cover_preview.py, ?? scripts/alpha_song_cover_render.py, ?? scripts/run-worker1-gpu.ps1, ?? scripts/song-cover-preview-input.png, ?? scripts/song-cover-preview-output/, ?? scripts/worker1-gpu-demand.mjs, ?? scripts/worker1-gpu-demand.mjs.before-cover-preview, ?? scripts/worker1-gpu-demand.mjs.before-song-cover-colours, ?? scripts/worker1-small-output/, ?? scripts/worker1-small-render.py
 queue: 110 action(s) on control/laptop41, all of them already run
+
+## auto-deck-liveness-20261207-191348  deck-liveness (standing)  ->  2 (not every deck is live)   (2026-12-07T19:15:07, 24s)
+```
+DECKS: 1 down, 1 static, 1 no feed
+DECK DOWN: backend (/health) -> the backend does not answer (no answer)  [decks: all decks]
+DECK STATIC: static decks -> no live data by design  [decks: educational, image-creator, video-creator]
+DECK NO FEED: Alpha Lite Deck (COM6) -> USB serial only, no network feed; never opened by this check  [decks: Alpha Lite Deck]
+receipt: C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory\local\deck-liveness\latest.json
+```
 
 ## auto-data-sync-task-20261207-190848  data-sync (task 'Alpha Data Copy', run at 2026-12-07T19:00:41)  ->  0 (in step)   (2026-12-07T19:10:19, 0s)
 ```
@@ -312,13 +321,5 @@ WORKING crowpanel: answers with data (touch.bus.addresses 2, touch.firmware_diag
 DATA SYNC DESKTOP-41HPLCN 2026-12-07 17:30 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
   nothing received
   SENT 1260 file(s), 26.8 MB written since 2026-12-07T17:22:17Z, to alpha-serv-01
-```
-
-## auto-data-sync-task-20261207-172847  data-sync (task 'Alpha Data Copy', run at 2026-12-07T17:20:41)  ->  0 (in step)   (2026-12-07T17:30:04, 0s)
-```
-DATA SYNC DESKTOP-41HPLCN 2026-12-07 17:20 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
-  nothing received
-  SENT 1235 file(s), 100.0 MB written since 2026-12-07T17:10:48Z, to alpha-serv-01
-  PART of a backlog: 8 file(s), 11.3 MB still to send, from 2026-12-07T17:22:17Z; the next pass carries on
 ```
 
