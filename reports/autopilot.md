@@ -1,9 +1,17 @@
-﻿# laptop41 autopilot 20261208-021845
+﻿# laptop41 autopilot 20261208-022845
 
 Host: DESKTOP-41HPLCN   Alpha: C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software
 
 checkout c1aa43562 did NOT update (self-update exit 1): node.exe : self-update: working copy has uncommitted changes /     + FullyQualifiedErrorId : NativeCommandError; local changes:  M scripts/laptop41-doctor.ps1,  M test/laptop41-doctor.test.js, ?? scripts/alpha_song_cover_file.mjs, ?? scripts/alpha_song_cover_jobs.py, ?? scripts/alpha_song_cover_preview.mjs, ?? scripts/alpha_song_cover_preview.py, ?? scripts/alpha_song_cover_render.py, ?? scripts/run-worker1-gpu.ps1, ?? scripts/song-cover-preview-input.png, ?? scripts/song-cover-preview-output/, ?? scripts/worker1-gpu-demand.mjs, ?? scripts/worker1-gpu-demand.mjs.before-cover-preview, ?? scripts/worker1-gpu-demand.mjs.before-song-cover-colours, ?? scripts/worker1-small-output/, ?? scripts/worker1-small-render.py
 queue: 110 action(s) on control/laptop41, all of them already run
+
+## auto-data-sync-task-20261208-022845  data-sync (task 'Alpha Data Copy', run at 2026-12-08T02:20:41)  ->  0 (in step)   (2026-12-08T02:29:15, 0s)
+```
+DATA SYNC DESKTOP-41HPLCN 2026-12-08 02:20 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
+  nothing received
+  SENT 46 file(s), 98.1 MB written since 2026-12-08T01:51:05Z, to alpha-serv-01
+  PART of a backlog: 1247 file(s), 16.0 MB still to send, from 2026-12-08T02:18:32Z; the next pass carries on
+```
 
 ## auto-deck-liveness-20261208-021845  deck-liveness (standing)  ->  2 (not every deck is live)   (2026-12-08T02:19:11, 10s)
 ```
@@ -326,13 +334,5 @@ WORKING crowpanel: answers with data (touch.bus.addresses 2, touch.firmware_diag
 DATA SYNC DESKTOP-41HPLCN 2026-12-08 01:00 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
   nothing received
   SENT 1267 file(s), 28.5 MB written since 2026-12-08T00:46:21Z, to alpha-serv-01
-```
-
-## auto-data-sync-task-20261208-005845  data-sync (task 'Alpha Data Copy', run at 2026-12-08T00:50:41)  ->  0 (in step)   (2026-12-08T00:59:25, 0s)
-```
-DATA SYNC DESKTOP-41HPLCN 2026-12-08 00:50 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
-  nothing received
-  SENT 25 file(s), 94.3 MB written since 2026-12-08T00:39:38Z, to alpha-serv-01
-  PART of a backlog: 1238 file(s), 18.2 MB still to send, from 2026-12-08T00:46:21Z; the next pass carries on
 ```
 
