@@ -1,30 +1,30 @@
-laptop41-doctor 20261209-084102 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+laptop41-doctor 20261209-085602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
 
 === 0. Standby: Alpha serves from alpha-serv-01 ===
-  role.json says standby since 2026-12-09T08:40:19.6613318+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
+  role.json says standby since 2026-12-09T08:50:24.0991467+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
   ok: https://alpha-ai.uk/ answers 200, served from alpha-serv-01
-  ok: no backend here (port 8001 free)
-  PROBLEM: standby, but the site runs here (pid 3576 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
+  PROBLEM: standby, but the backend runs here (pid 19320 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
+  ok: no site here (port 4173 free)
   ok: no connector here
-  ok: automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas, standing down again (0 min ago)
+  ok: automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (1 min ago)
 
 === 7. Memory, disk, heaviest processes ===
-  ok: 4.4 of 15.8 GB RAM free
+  ok: 3.8 of 15.8 GB RAM free
   ok: C: 92.6 GB free
-  ok: CPU 6% (Alpha holds GPU admission at 90%)
-  Memory Compression              654 MB  pid 3360
-  MsMpEng                         431 MB  pid 5144
-  chrome                          421 MB  pid 21392
-  chrome                          378 MB  pid 9024
+  ok: CPU 2% (Alpha holds GPU admission at 90%)
+  Memory Compression              794 MB  pid 3360
+  MsMpEng                         439 MB  pid 5144
+  chrome                          398 MB  pid 21392
+  chrome                          375 MB  pid 9024
+  python                          343 MB  pid 19320
+  powershell                      262 MB  pid 1156
   explorer                        239 MB  pid 8124
   chrome                          224 MB  pid 23912
-  powershell                      182 MB  pid 1156
-  powershell                      164 MB  pid 17156
 
 === SUMMARY ===
   this pass took 6s
-  - standby, but the site runs here (pid 3576 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 3 run(s), since 2026-12-09T08:11:12)
-  + fixed since last run: standby, but the backend runs here (pid 2908 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
+  - standby, but the backend runs here (pid 19320 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 1 run(s), since 2026-12-09T08:56:08)
+  + fixed since last run: standby, but the site runs here (pid 3576 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
   1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
