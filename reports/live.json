@@ -1,9 +1,9 @@
 ﻿{
-    "at":  "2026-12-11T08:34:00.4051129+00:00",
+    "at":  "2026-12-11T08:39:08.0724255+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
                   "verdict":  "STANDBY BUT SERVING",
-                  "detail":  "Alpha serves from alpha-serv-01: alpha-ai.uk 200; running HERE too: backend, site (two Alphas: queue alpha-standdown again, or alpha-standup to serve here)",
+                  "detail":  "Alpha serves from alpha-serv-01: alpha-ai.uk 200; running HERE too: backend (two Alphas: queue alpha-standdown again, or alpha-standup to serve here)",
                   "checked_by":  "this pass"
               },
     "role":  {
@@ -12,11 +12,11 @@
              },
     "data":  {
                  "state":  "OWED",
-                 "detail":  "sent 1512 file(s) to alpha-serv-01 at 2026-12-11T08:20:42Z (13 min ago) (21 MB still to send)"
+                 "detail":  "sent 1351 file(s) to alpha-serv-01 at 2026-12-11T08:30:42Z (8 min ago) (18 MB still to send)"
              },
     "selfheal":  {
                      "state":  "OFF (standby)",
-                     "age_min":  283,
+                     "age_min":  288,
                      "repairs":  1,
                      "restarted":  "",
                      "snapshot":  "",
@@ -24,14 +24,13 @@
                      "why":  ""
                  },
     "decks":  {
-                  "summary":  "4 stale, 1 live, 1 static, 1 no feed",
+                  "summary":  "2 live, 2 stale, 1 down, 1 static, 1 no feed",
                   "not_live":  [
-                                   "alpha, terminal, spatial, embodiment, knowledge, core, reality, automation, apps, android, admin, atlas: deck evidence (/hubs/pulse)",
-                                   "command: deck (/command-center/summary)",
                                    "network, hardware, atlas: devices (/devices/network/topology)",
-                                   "CrowPanel: display (LAN reads)"
+                                   "CrowPanel: display (LAN reads)",
+                                   "all UI decks: site (https://127.0.0.1:4173)"
                                ],
-                  "checked_at":  "2026-12-11T08:19:08.661209+00:00"
+                  "checked_at":  "2026-12-11T08:38:59.357149+00:00"
               },
     "sync":  "IN SYNC: this machine runs 36f6791 of claude/frie...(30)"
 }
