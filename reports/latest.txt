@@ -1,4 +1,4 @@
-laptop41-doctor 20261212-012602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+laptop41-doctor 20261212-024102 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
 
 === 0. Standby: Alpha serves from alpha-serv-01 ===
   role.json says standby since 2026-12-11T11:47:20.9777140+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
@@ -10,21 +10,21 @@ laptop41-doctor 20261212-012602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Dow
 
 === 7. Memory, disk, heaviest processes ===
   ok: 7 of 15.8 GB RAM free
-  ok: C: 117.4 GB free
-  ok: CPU 27% (Alpha holds GPU admission at 90%)
-  Memory Compression              874 MB  pid 4872
-  explorer                        370 MB  pid 10384
-  MsMpEng                         365 MB  pid 6168
-  ChatGPT                         263 MB  pid 2180
-  chrome                          238 MB  pid 2648
-  ChatGPT                         236 MB  pid 13456
-  chrome                          215 MB  pid 19940
-  chrome                          173 MB  pid 20584
+  ok: C: 116.4 GB free
+  ok: CPU 12% (Alpha holds GPU admission at 90%)
+  Memory Compression              717 MB  pid 4872
+  explorer                        381 MB  pid 10384
+  MsMpEng                         315 MB  pid 6168
+  ChatGPT                         264 MB  pid 2180
+  chrome                          260 MB  pid 2648
+  ChatGPT                         253 MB  pid 13456
+  chrome                          244 MB  pid 19940
+  chrome                          172 MB  pid 19652
 
 === SUMMARY ===
   this pass took 7s
-  - NEEDS A PERSON - standby, but the site runs here (pid 16456 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 57 run(s), since 2026-12-11T11:26:07)
-  - NEEDS A PERSON - standby, but 1 cloudflared process(es) run here: alpha-ai.uk's traffic is split between two machines  (open 55 run(s), since 2026-12-11T11:56:15)
+  - NEEDS A PERSON - standby, but the site runs here (pid 16456 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 62 run(s), since 2026-12-11T11:26:07)
+  - NEEDS A PERSON - standby, but 1 cloudflared process(es) run here: alpha-ai.uk's traffic is split between two machines  (open 60 run(s), since 2026-12-11T11:56:15)
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
   1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
