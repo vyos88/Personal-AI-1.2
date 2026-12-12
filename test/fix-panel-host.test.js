@@ -143,25 +143,29 @@ test('the settings file is looked for where this backend keeps it', () => {
   // The order laptop41-doctor.ps1's EnvSetting uses. A single guessed path is
   // what made a hand-run stop at "no file at ...\\app\\.env.local" on a machine
   // whose Alpha has no app directory.
-  const candidates = envCandidates('/alpha/software');
+  // Paths are built with join() so the expectations use the platform separator
+  // (backslashes on Windows) the same way the code under test does.
+  const root = resolve('/alpha', 'software');
+  const top = resolve('/alpha');
+  const candidates = envCandidates(root);
   assert.deepEqual(candidates, [
-    '/alpha/software/backend/.env.local',
-    '/alpha/software/.env.local',
-    '/alpha/.env.local',
-    '/alpha/software/backend/.env',
-    '/alpha/software/.env',
-    '/alpha/.env',
+    join(root, 'backend', '.env.local'),
+    join(root, '.env.local'),
+    join(top, '.env.local'),
+    join(root, 'backend', '.env'),
+    join(root, '.env'),
+    join(top, '.env'),
   ]);
 
   // backend/.env.local wins when both are there.
-  const both = findEnvFile('/alpha/software', (path) =>
-    path === '/alpha/software/backend/.env.local' || path === '/alpha/software/.env.local');
-  assert.equal(both.path, '/alpha/software/backend/.env.local');
+  const both = findEnvFile(root, (path) =>
+    path === join(root, 'backend', '.env.local') || path === join(root, '.env.local'));
+  assert.equal(both.path, join(root, 'backend', '.env.local'));
 
   // And it falls through the list rather than stopping at the first miss.
-  assert.equal(findEnvFile('/alpha/software', (path) => path === '/alpha/.env').path, '/alpha/.env');
+  assert.equal(findEnvFile(root, (path) => path === join(top, '.env')).path, join(top, '.env'));
 
-  const none = findEnvFile('/alpha/software', () => false);
+  const none = findEnvFile(root, () => false);
   assert.equal(none.path, null);
   // What was tried is reported, so a wrong --alpha-root is visible.
   assert.equal(none.tried.length, 6);

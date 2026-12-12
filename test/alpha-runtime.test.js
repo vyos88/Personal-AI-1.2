@@ -8,6 +8,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
 import { homeAddress, isEntrypoint, summarizeReceipts, summarizeRuntime } from '../scripts/alpha-runtime.mjs';
 
 test('the lane is reported, because a starved cycle looks exactly like a dead one', () => {
@@ -147,5 +150,7 @@ test('this file is reachable as a module without running main()', async () => {
   // not start a run, or every test here would make a network call.
   const module = await import('../scripts/alpha-runtime.mjs');
   assert.equal(typeof module.isEntrypoint, 'function');
-  assert.equal(module.isEntrypoint(process.argv[1], 'file:///somewhere/else.mjs'), false);
+  // A file URL needs an absolute path, which differs by platform, so build one.
+  const elsewhere = pathToFileURL(join(process.cwd(), 'somewhere', 'else.mjs')).href;
+  assert.equal(module.isEntrypoint(process.argv[1], elsewhere), false);
 });

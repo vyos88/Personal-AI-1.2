@@ -27,7 +27,8 @@ function freePort() {
 
 async function checkout() {
   const root = await mkdtemp(join(tmpdir(), 'move-coord-'));
-  await symlink(join(REPO, 'src'), join(root, 'src'), 'dir');
+  // A directory symlink needs Developer Mode or admin on Windows; a junction does not.
+  await symlink(join(REPO, 'src'), join(root, 'src'), process.platform === 'win32' ? 'junction' : 'dir');
   return root;
 }
 

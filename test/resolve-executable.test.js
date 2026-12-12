@@ -42,10 +42,12 @@ test('a path is taken as given, not looked up', async (t) => {
 
 test('a bare name is found on PATH', async (t) => {
   const dir = await bin(t);
-  await writeFile(join(dir, 'tool'), '');
-  const restore = withPath(dir);
+  // Windows only finds a bare name through PATHEXT, so the file carries .exe there.
+  const file = process.platform === 'win32' ? 'tool.exe' : 'tool';
+  await writeFile(join(dir, file), '');
+  const restore = withPath(dir, '.exe;.cmd');
   try {
-    assert.equal(resolveExecutable('tool'), join(dir, 'tool'));
+    assert.equal(resolveExecutable('tool'), join(dir, file));
     assert.equal(resolveExecutable('absent'), null);
   } finally {
     restore();
@@ -80,7 +82,7 @@ test('isShellScript names only what execFile cannot spawn alone', () => {
 test('off Windows, PATHEXT is never appended', async (t) => {
   const dir = await bin(t);
   await writeFile(join(dir, 'tool.exe'), '');
-  const restore = withPath(dir, '.EXE;.CMD');
+  const restore = withPath(dir, '.exe;.cmd');
   try {
     // 'tool' must not find 'tool.exe' anywhere but win32.
     const expected = process.platform === 'win32' ? join(dir, 'tool.exe') : null;
@@ -96,7 +98,7 @@ test('off Windows, PATHEXT is never appended', async (t) => {
 test('nativeFirst does not change which files can be found, only the order tried', async (t) => {
   const dir = await bin(t);
   await writeFile(join(dir, 'codex.cmd'), '');
-  const restore = withPath(dir, '.CMD;.EXE');
+  const restore = withPath(dir, '.cmd;.exe');
   try {
     const plain = resolveExecutable('codex');
     const native = resolveExecutable('codex', { nativeFirst: true });
