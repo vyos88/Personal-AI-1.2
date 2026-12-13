@@ -623,6 +623,18 @@
       "id": "20261019-c1-port-8001-holder",
       "do": "fleet-inventory",
       "why": "Claude (cloud) 2026-10-19: name the process holding backend port 8001 on this standby. Read-only: starts, stops and writes nothing, no arguments. The doctor reports every pass 'backend port 8001 is occupied (pid 6708 pythonw.exe: )' with an empty command line, and main's own remedy for a held port (scripts/laptop41-doctor.ps1:321) is 'stop that process on the machine' -- which nobody can act on without knowing what it is. Second reason: this machine's live page, written by the stalled checkout c1aa4356, still reads a bare listener as a second Alpha (c1aa4356:scripts/autopilot.ps1:1455-1462) and has printed 'STANDBY BUT SERVING ... two Alphas: queue alpha-standdown again' on 400 consecutive passes over 47h55m; main (scripts/autopilot.ps1:1478-1495) says STANDBY, PORT HELD instead. Knowing the holder settles which report is right without touching the machine."
+    },
+    {
+      "id": "20261213-h1-standdown-two-alphas",
+      "do": "alpha-standdown",
+      "confirm": "hand-over",
+      "primary": "alpha-serv-01",
+      "why": "V 2026-12-13 ~01:55 UTC chose: stand Laptop41 down. Doctor since 2026-12-11 11:26: standby but the site (node) and 1 cloudflared run here, two Alphas, traffic split. alpha-serv-01 answers alpha-ai.uk 200 (health ready, 01:50 UTC). Alpha own watchdog (Alpha#159) is named, not stopped: Alpha stops it via its Agent Manager."
+    },
+    {
+      "id": "20261213-h2-doctor-after-standdown",
+      "do": "doctor",
+      "why": "Check after 20261213-h1: is anything of Alpha or cloudflared still running on Laptop41, and does alpha-ai.uk still answer from alpha-serv-01."
     }
   ],
   "autofix": {
