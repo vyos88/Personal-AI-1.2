@@ -54,3 +54,8 @@ ids on the coordinator at 100.93.104.24:8787.
 
 ## Progress log (newest last)
 - 02:54 UTC Agent Manager on the Host: the controller (alpha_agent_controller.py) looks for scripts in %LOCALAPPDATA%\Alpha\scripts, which does not exist here; all 14 managed scripts are in the Host clone (...\installers\Alpha-Full\scripts). Fix = a junction from %LOCALAPPDATA%\Alpha to Alpha-Full; safe because fleet allocation is recommendation-only and refuses a remote start until the running copy is confirmed stopped. This session's permissions refused making the junction and then further reads, so V runs it. Tunnel Page Polish and Consent Learning not started.
+
+## 2026-12-13 (Host is now Worker2; alpha-serv-01 serves)
+- 01:57 UTC V chose to stand Laptop41 down (two Alphas there since 11 Dec 11:26: site + cloudflared while standby). Queued `20261213-h1-standdown-two-alphas` (primary alpha-serv-01, confirm hand-over) and `20261213-h2-doctor-after-standdown` on control/laptop41 (59230b4). Laptop41's autopilot has pushed nothing since 11 Dec 11:44 and its Desktop Commander device is offline, so the jobs run only when that autopilot resumes. Alpha's own watchdog (Alpha#159) is Alpha's to stop.
+- Chat speed on alpha-serv-01 (dual Xeon E5-2690 v4, CPU only), with Alpha's own load options: qwen3:30b-a3b-instruct 12.5-13.3 tok/s generation, 47-254 tok/s prompt; llama3.2:3b 16 tok/s. Loads: 54 s and 12 s.
+- Disruption I caused: my first test omitted Alpha's options, so Ollama reloaded the chat model (about 1 minute cold). Re-warmed with num_ctx 8192 / num_thread 28 / keep_alive 24h; both models back at ctx 8192.
