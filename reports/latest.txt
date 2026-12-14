@@ -1,4 +1,4 @@
-laptop41-doctor 20261214-035603 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+laptop41-doctor 20261214-070343 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
 
 === 0. Standby: Alpha serves from alpha-serv-01 ===
   role.json says standby since 2026-12-14T03:31:35.3935682+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
@@ -6,26 +6,26 @@ laptop41-doctor 20261214-035603 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Dow
   PROBLEM: standby, but the backend runs here (pid 14988 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
   PROBLEM: standby, but the site runs here (pid 13352 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
   ok: no connector here
-  PROBLEM: automatic cover last ran 19 min ago and its task 'Alpha Standby' is not on this machine: nothing will run it again (queue standby-install, or stand this machine down)
+  PROBLEM: automatic cover last ran 6 min ago and its task 'Alpha Standby' is not on this machine: nothing will run it again (queue standby-install, or stand this machine down)
 
 === 7. Memory, disk, heaviest processes ===
-  ok: 6.6 of 15.8 GB RAM free
-  ok: C: 122.3 GB free
-  ok: CPU 49% (Alpha holds GPU admission at 90%)
-  Memory Compression              896 MB  pid 4872
-  explorer                        394 MB  pid 10384
-  MsMpEng                         313 MB  pid 6168
-  chrome                          250 MB  pid 11636
-  ChatGPT                         234 MB  pid 13456
-  chrome                          232 MB  pid 16544
-  msedge                          205 MB  pid 10468
-  powershell                      182 MB  pid 3156
+  ok: 5.9 of 15.8 GB RAM free
+  ok: C: 122.2 GB free
+  ok: CPU 60% (Alpha holds GPU admission at 90%)
+  Memory Compression              826 MB  pid 4872
+  MsMpEng                         376 MB  pid 6168
+  explorer                        350 MB  pid 10384
+  chrome                          326 MB  pid 11636
+  ChatGPT                         266 MB  pid 2180
+  ChatGPT                         245 MB  pid 13456
+  chrome                          239 MB  pid 16544
+  powershell                      227 MB  pid 3156
 
 === SUMMARY ===
-  this pass took 23s
-  - standby, but the backend runs here (pid 14988 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 3 run(s), since 2026-12-14T03:26:19)
-  - standby, but the site runs here (pid 13352 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 2 run(s), since 2026-12-14T03:41:19)
-  - automatic cover last ran 19 min ago and its task 'Alpha Standby' is not on this machine: nothing will run it again (queue standby-install, or stand this machine down)  (open 1 run(s), since 2026-12-14T03:56:24)
+  this pass took 18s
+  - NEEDS A PERSON - standby, but the backend runs here (pid 14988 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 4 run(s), since 2026-12-14T03:26:19)
+  - standby, but the site runs here (pid 13352 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 3 run(s), since 2026-12-14T03:41:19)
+  - automatic cover last ran 6 min ago and its task 'Alpha Standby' is not on this machine: nothing will run it again (queue standby-install, or stand this machine down)  (open 2 run(s), since 2026-12-14T03:56:24)
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
   1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
