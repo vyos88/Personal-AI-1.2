@@ -1,5 +1,5 @@
 ﻿{
-    "at":  "2026-12-17T19:29:30.5629051+00:00",
+    "at":  "2026-12-17T19:34:32.4850367+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
                   "verdict":  "STANDBY BUT SERVING",
@@ -12,11 +12,11 @@
              },
     "data":  {
                  "state":  "OWED",
-                 "detail":  "sent 2239 file(s) to alpha-serv-01 at 2026-12-17T19:20:44Z (8 min ago) (33 MB still to send)"
+                 "detail":  "sent 2239 file(s) to alpha-serv-01 at 2026-12-17T19:20:44Z (13 min ago) (33 MB still to send)"
              },
     "selfheal":  {
                      "state":  "OFF (standby)",
-                     "age_min":  1045,
+                     "age_min":  1050,
                      "repairs":  0,
                      "restarted":  "",
                      "snapshot":  "",
@@ -24,12 +24,13 @@
                      "why":  ""
                  },
     "decks":  {
-                  "summary":  "3 live, 2 stale, 1 static, 1 no feed",
+                  "summary":  "2 live, 2 stale, 1 down, 1 static, 1 no feed",
                   "not_live":  [
                                    "network, hardware, atlas: devices (/devices/network/topology)",
-                                   "CrowPanel: display (LAN reads)"
+                                   "CrowPanel: display (LAN reads)",
+                                   "all UI decks: site (https://127.0.0.1:4173)"
                                ],
-                  "checked_at":  "2026-12-17T19:14:30.115763+00:00"
+                  "checked_at":  "2026-12-17T19:34:24.100888+00:00"
               },
     "sync":  "IN SYNC: this machine runs 36f6791 of claude/frie...(30)"
 }
