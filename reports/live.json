@@ -1,5 +1,5 @@
 ﻿{
-    "at":  "2026-12-18T05:44:01.0149695+00:00",
+    "at":  "2026-12-18T05:49:24.5902099+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
                   "verdict":  "STANDBY BUT SERVING",
@@ -8,15 +8,15 @@
               },
     "role":  {
                  "role":  "STANDBY",
-                 "detail":  "alpha-serv-01 serves Alpha; automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (1 min ago)"
+                 "detail":  "alpha-serv-01 serves Alpha; automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (0 min ago)"
              },
     "data":  {
-                 "state":  "ON",
-                 "detail":  "sent 2367 file(s) to alpha-serv-01 at 2026-12-18T05:30:44Z (13 min ago)"
+                 "state":  "OWED",
+                 "detail":  "sent 835 file(s) to alpha-serv-01 at 2026-12-18T05:40:42Z (8 min ago) (27 MB still to send)"
              },
     "selfheal":  {
                      "state":  "OFF (standby)",
-                     "age_min":  151,
+                     "age_min":  156,
                      "repairs":  0,
                      "restarted":  "",
                      "snapshot":  "",
@@ -24,12 +24,13 @@
                      "why":  ""
                  },
     "decks":  {
-                  "summary":  "3 live, 2 stale, 1 static, 1 no feed",
+                  "summary":  "2 live, 2 stale, 1 down, 1 static, 1 no feed",
                   "not_live":  [
                                    "network, hardware, atlas: devices (/devices/network/topology)",
-                                   "CrowPanel: display (LAN reads)"
+                                   "CrowPanel: display (LAN reads)",
+                                   "all UI decks: site (https://127.0.0.1:4173)"
                                ],
-                  "checked_at":  "2026-12-18T05:34:01.831635+00:00"
+                  "checked_at":  "2026-12-18T05:49:16.300991+00:00"
               },
     "sync":  "IN SYNC: this machine runs 36f6791 of claude/frie...(30)"
 }
