@@ -131,6 +131,20 @@ export function legacyPaid(entry, nowMs) {
   return Number.isFinite(subscription.currentPeriodEnd) && subscription.currentPeriodEnd * 1000 > nowMs;
 }
 
+/**
+ * What a free listener reads once this month's free tracks are made: what
+ * happened, when more come, and which plan lifts the limit. Kept gentle; it
+ * is shown as-is in the Music Creator.
+ */
+export function freeLimitMessage(freeTracksPerMonth, planName) {
+  const unlimited = planName ? `${planName} and higher plans make` : 'a paid Alpha plan makes';
+  if (freeTracksPerMonth === 0) {
+    return `Free tracks aren't offered here. ${unlimited.charAt(0).toUpperCase()}${unlimited.slice(1)} as many as you like.`;
+  }
+  const tracks = `${freeTracksPerMonth} free track${freeTracksPerMonth === 1 ? '' : 's'}`;
+  return `You've made this month's ${tracks}. More arrive on the 1st, or ${unlimited} as many as you like.`;
+}
+
 /** When a subscription's paid period ends, wherever this API version puts it. */
 function periodEnd(subscription) {
   return subscription.current_period_end ?? subscription.items?.data?.[0]?.current_period_end ?? null;
@@ -274,7 +288,7 @@ export function createBilling({
     if (Number(recipe.durationSec) > longTrackSec && !plan.longTracks) {
       const name = plan.upgradeTo?.name ?? 'a higher Alpha plan';
       throw new ProtocolError(
-        `Tracks over ${longTrackSec}s need ${name}. Upgrade in Alpha's Subscriptions.`,
+        `Tracks longer than ${longTrackSec === 60 ? 'a minute' : `${longTrackSec} seconds`} come with ${name}. You can change plan in Alpha.`,
         { status: 402, code: 'long_tracks_need_pro' },
       );
     }
@@ -282,7 +296,7 @@ export function createBilling({
     const entry = record(accountId);
     if (entry.usage.count >= freeTracksPerMonth) {
       throw new ProtocolError(
-        `Free accounts make ${freeTracksPerMonth} tracks a month, and this month's are used. Upgrade your Alpha plan for unlimited tracks.`,
+        freeLimitMessage(freeTracksPerMonth, plan.upgradeTo?.name),
         { status: 402, code: 'subscription_required' },
       );
     }
@@ -422,7 +436,7 @@ export function createBilling({
     if (req.method === 'POST' && pathname === '/music/billing/checkout') {
       requireJson(req);
       const plan = await effectivePlan(req, record(account(req, res)));
-      if (plan.plan === 'pro') return send(res, 409, { error: 'already_subscribed', message: 'Your plan already has unlimited tracks.' });
+      if (plan.plan === 'pro') return send(res, 409, { error: 'already_subscribed', message: 'Your plan already makes as many tracks as you like.' });
       return send(res, 200, { url: upgradeTarget, upgradeTo: plan.upgradeTo, source: 'alpha' });
     }
     if (req.method === 'POST' && pathname === '/music/billing/portal') {

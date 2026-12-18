@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { createHost } from '../src/host/server.js';
-import { createBilling, parseMusicPlan, stripeForm, verifyStripeSignature } from '../src/bridge/billing.js';
+import { createBilling, freeLimitMessage, parseMusicPlan, stripeForm, verifyStripeSignature } from '../src/bridge/billing.js';
 import { createMusicBridge } from '../src/bridge/music.js';
 
 const TOKEN = 'test-token-that-is-long-enough';
@@ -388,4 +388,10 @@ test('Stripe helpers: nested form keys, and signature checks', () => {
   assert.equal(verifyStripeSignature('{ }', `t=${at},v1=${good}`, 'whsec', at * 1000), false);
   assert.equal(verifyStripeSignature('{}', `t=${at},v1=${good}`, 'whsec', (at + 301) * 1000), false);
   assert.equal(verifyStripeSignature('{}', undefined, 'whsec', at * 1000), false);
+});
+
+test('the free-limit refusal reads gently and names the plan', () => {
+  assert.equal(freeLimitMessage(3, 'Alpha Plus'), "You've made this month's 3 free tracks. More arrive on the 1st, or Alpha Plus and higher plans make as many as you like.");
+  assert.equal(freeLimitMessage(1, null), "You've made this month's 1 free track. More arrive on the 1st, or a paid Alpha plan makes as many as you like.");
+  assert.equal(freeLimitMessage(0, 'Alpha Plus'), "Free tracks aren't offered here. Alpha Plus and higher plans make as many as you like.");
 });
