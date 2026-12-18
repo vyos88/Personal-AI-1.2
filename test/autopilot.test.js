@@ -404,6 +404,75 @@ test('the bridge check asks role.json and the task state before claiming a resta
   assert.ok(!/-match 'still nothing'/.test(text), 'the verdict is not read back out of the report text');
 });
 
+// 2026-10-11/12: the bridge check was the one standing check in this file with
+// no change key, so a bridge that stayed down added its entry to $ran on every
+// pass -- and $ran is the push gate (autopilot.ps1 `if (-not $ran.Count ...)`).
+// After Worker1 stood down at 00:57:18Z its two bridge tasks were Disabled for
+// good, so status/laptop41-autopilot took 385 commits in the next 35 hours and
+// 380 of them carried nothing but that line, 272 of those reading
+// `0 (off: standby)` twice over. That branch being quiet unless something ran
+// is the whole way a stalled autopilot is told from an idle one, so the noise
+// cost the branch its only signal. It reports a change now, like the brain,
+// deck, watch, Wi-Fi, live-sync and data-sync checks already did.
+test('a bridge that stays down is reported once, not once a pass', { skip }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'autopilot-bridge-key-'));
+  const remote = join(dir, 'remote.git');
+  const work = join(dir, 'work');
+  const ctl = join(dir, 'ctl');
+  git(dir, 'init', '-q', '--bare', remote);
+  git(dir, 'clone', '-q', remote, work);
+  git(work, 'checkout', '-q', '-b', 'main');
+  mkdirSync(join(work, 'scripts'));
+  for (const f of ['autopilot.ps1', 'self-update.mjs']) copyFileSync(join(import.meta.dirname, '..', 'scripts', f), join(work, 'scripts', f));
+  git(work, 'add', '.');
+  git(work, 'commit', '-qm', 'init');
+  git(work, 'push', '-q', 'origin', 'main');
+  git(dir, 'clone', '-q', remote, ctl);
+  git(ctl, 'checkout', '-q', '--orphan', 'control/laptop41');
+  writeFileSync(join(ctl, 'actions.json'), JSON.stringify({ actions: [] }));
+  git(ctl, 'add', 'actions.json');
+  git(ctl, 'commit', '-qm', 'control');
+  git(ctl, 'push', '-q', 'origin', 'control/laptop41');
+
+  const ops = join(dir, 'ops');
+  const alpha = join(dir, 'alpha');
+  mkdirSync(join(alpha, 'software'), { recursive: true });
+  mkdirSync(ops, { recursive: true });
+  // Worker1 since 00:57:18Z: a standby, so the plan is 'off' rather than a
+  // restart, and the two bridge tasks stay Disabled for as long as that lasts.
+  writeFileSync(join(ops, 'role.json'), JSON.stringify({ role: 'standby', primary: 'alpha-serv-01' }));
+  const fakes = "function Get-ScheduledTask { param($TaskName) if ($TaskName -like '*bridge') { [pscustomobject]@{ TaskName = $TaskName; State = 'Disabled' } } }; "
+    + 'function Get-ScheduledTaskInfo { param($TaskName) [pscustomobject]@{ LastRunTime = [datetime]\'2026-10-11T01:18:54\'; LastTaskResult = [int64]266502 } }; '
+    + 'function Get-NetTCPConnection { }; ';
+  const run = () => spawnSync(PWSH, ['-NoProfile', '-Command',
+    `${fakes}& '${join(work, 'scripts', 'autopilot.ps1')}' -OpsDir '${ops}' -AlphaRoot '${join(alpha, 'software')}'; exit $LASTEXITCODE`],
+  { encoding: 'utf8', env: { ...process.env, COMPUTERNAME: 'DESKTOP-41HPLCN' } });
+  const commits = () => git(remote, 'log', '--format=%s', 'status/laptop41-autopilot').trim().split('\n').length;
+
+  let r = run();
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  // The lines still print every pass: the console is the machine's transcript.
+  assert.match(r.stdout, /'alpha-music bridge' was not listening on 8790: standby/);
+  const report = git(remote, 'show', 'status/laptop41-autopilot:reports/autopilot.md');
+  assert.match(report, /auto-bridges-\S+\s+bridges \(standing\)\s+->\s+0 \(off: standby\)/);
+  const first = commits();
+
+  // Same two tasks, same state, same verdict: not news, so nothing is pushed.
+  r = run();
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /'alpha-image bridge' was not listening on 7861: standby/);
+  assert.match(r.stdout, /nothing new to run/);
+  assert.equal(commits(), first, 'the second pass pushed no report for the same bridge state');
+
+  // What is kept is the state and what was done about it, never the lines --
+  // LastRunTime moves on its own, and a key carrying it would report forever.
+  // 'off' and not 'held', because on a standby the bridges being down is the
+  // point: a machine back off standby with its tasks still Disabled is a
+  // different key, and gets reported.
+  const state = JSON.parse(readFileSync(join(ops, 'autopilot', 'state.json'), 'utf8'));
+  assert.equal(state.bridgeKey, 'alpha-music bridge=Disabled:off|alpha-image bridge=Disabled:off');
+});
+
 // 2026-10-11: V queued 20261011-c1-enable-image on control/laptop41 at
 // 01:18:27Z and it had not run eleven hours and ~130 published reports later.
 // Nothing in a report could say which of three things it was -- the id already
@@ -1220,10 +1289,19 @@ test('the live report is written every pass, and a stopped self-heal is started 
   const codes = join(dir, 'codes.json');
   writeFileSync(codes, JSON.stringify({}));
   const answer = (map) => writeFileSync(codes, JSON.stringify(map));
+  // Which local ports are listening, so a held port can be told from a free
+  // one. Holding a port is not the same as being Alpha, so the standby row
+  // reads both this and the /health code above.
+  const ports = join(dir, 'ports.json');
+  writeFileSync(ports, JSON.stringify([]));
+  const listening = (list) => writeFileSync(ports, JSON.stringify(list));
   const fakes = `function Start-ScheduledTask { param($TaskName) Add-Content -LiteralPath '${kicks}' -Value $TaskName }; `
     + `function Invoke-WebRequest { param($Uri) $m = Get-Content -LiteralPath '${codes}' -Raw | ConvertFrom-Json; $c = 200; `
     + `foreach ($p in $m.PSObject.Properties) { if ("$Uri" -like "*$($p.Name)*") { $c = [int]$p.Value } }; `
-    + `if ($c -eq 0) { throw 'nothing listening' }; [pscustomobject]@{ StatusCode = $c } }; `;
+    + `if ($c -eq 0) { throw 'nothing listening' }; [pscustomobject]@{ StatusCode = $c } }; `
+    + `function Get-NetTCPConnection { param($LocalPort, $State) `
+    + `$p = @(Get-Content -LiteralPath '${ports}' -Raw | ConvertFrom-Json); `
+    + `if ($p -contains [int]$LocalPort) { [pscustomobject]@{ LocalPort = [int]$LocalPort; OwningProcess = 4242 } } else { throw 'nothing listening' } }; `;
   const run = () => spawnSync(PWSH, ['-NoProfile', '-Command',
     `${fakes}& '${join(work, 'scripts', 'autopilot.ps1')}' -OpsDir '${ops}' -AlphaRoot '${join(alpha, 'software')}'; exit $LASTEXITCODE`],
   { encoding: 'utf8', env: { ...process.env, COMPUTERNAME: 'DESKTOP-41HPLCN' } });
@@ -1239,7 +1317,9 @@ test('the live report is written every pass, and a stopped self-heal is started 
   assert.match(md, /\| Alpha \(backend, site, alpha-ai\.uk\) \| LIVE \| backend 200, site 200, alpha-ai\.uk 200 \(checked by self-heal, 0 min ago\)/);
   assert.match(md, /\| Role \| PRIMARY \| this machine serves Alpha; automatic cover is not installed here \|/);
   assert.match(md, /\| Data copy \| OFF \| no data copy here \(autofix\.dataSync\) \|/);
-  assert.match(md, /\| Decks \| 2 live, 1 setting \| not live: CrowPanel: feed \(\/panel\/crowpanel\/state\), display \(LAN reads\) \(checked/);
+  // The receipt's own time, and its age: this one is UTC beside a local
+  // header, which is the pairing that got a fresh receipt called stale.
+  assert.match(md, /\| Decks \| 2 live, 1 setting \| not live: CrowPanel: feed \(\/panel\/crowpanel\/state\), display \(LAN reads\) \(checked 2026-10-07T02:30:00(Z|\+00:00) \(\d+ min ago\)\) \|/);
   const json = JSON.parse(git(remote, 'show', 'status/laptop41-live:reports/live.json').replace(/^﻿/, ''));
   assert.equal(json.alpha.verdict, 'LIVE');
 
@@ -1325,6 +1405,38 @@ test('the live report is written every pass, and a stopped self-heal is started 
   assert.equal(readFileSync(kicks, 'utf8').trim(), '', 'a standby\'s self-heal is off on purpose');
   assert.match(md, /\| Role \| STANDBY \| laptop-gj8dfmlk serves Alpha; automatic cover is NOT INSTALLED: queue standby-install \|/);
 
+  // 2026-10-12, 18:56Z: AlphaPanelFeed's helper came up on 8001 on a standby
+  // Laptop41, and this row read STANDBY BUT SERVING / "two Alphas" off the
+  // port alone -- while the deck-liveness check in the same pass set said
+  // backend (/health) -> the backend does not answer. The two remedies that
+  // verdict names are both wrong for a squatted port: alpha-standdown stops
+  // services that are already stopped, alpha-standup cannot bind.
+  listening([8001]);
+  answer({ '127.0.0.1:8001/health': 0 });
+  r = run();
+  md = live();
+  assert.match(r.stdout, /live report: Alpha STANDBY, PORT HELD/);
+  assert.match(md, /\| STANDBY, PORT HELD \| Alpha serves from laptop-gj8dfmlk: alpha-ai\.uk 200; nothing of Alpha runs here, but the backend port 8001 \(it answered no answer\) is held by something that is not Alpha: Alpha could not start here until it lets the port go, and neither alpha-standdown nor alpha-standup is the remedy -- stop that process on the machine \(checked by this pass\) \|/);
+  assert.doesNotMatch(md, /two Alphas/);
+
+  // The same port, answering /health: a real second Alpha, said loudly.
+  answer({});
+  r = run();
+  md = live();
+  assert.match(r.stdout, /live report: Alpha STANDBY BUT SERVING/);
+  assert.match(md, /\| STANDBY BUT SERVING \| .*running HERE too: backend \(two Alphas: queue alpha-standdown again, or alpha-standup to serve here\)/);
+
+  // The site is read from the port alone on purpose: Vite preview may serve
+  // HTTPS with its own certificate here and Invoke-WebRequest has no -k, so
+  // probing it would make a self-signed site a false squatter.
+  listening([4173]);
+  answer({ '127.0.0.1:8001/health': 0 });
+  md = (run(), live());
+  assert.match(md, /\| STANDBY BUT SERVING \| .*running HERE too: site \(two Alphas/);
+
+  listening([]);
+  answer({});
+
   // Phase 3: the automatic cover's last pass is shown, and a stale one called out.
   mkdirSync(join(ops, 'standby'), { recursive: true });
   const coverStatus = join(ops, 'standby', 'status.json');
@@ -1337,14 +1449,33 @@ test('the live report is written every pass, and a stopped self-heal is started 
   assert.match(live(), /automatic cover is NOT RUNNING \(last pass 12 min ago\)/);
 
   // Phase 3's data: what was sent and applied, and what waits for data-apply.
+  // Every time carries its age in minutes. The header is this machine's local
+  // time and these are UTC, so a reader subtracting by eye is an hour out --
+  // the mistake that had a five-minute-old deck receipt reported as stale.
   mkdirSync(join(ops, 'data-sync'), { recursive: true });
+  const minsAgo = (n) => new Date(Date.now() - n * 60 * 1000).toISOString().replace(/\.\d+Z$/, 'Z');
   writeFileSync(join(ops, 'data-sync', 'state.json'), JSON.stringify({ lastSend: { at: '2026-10-09T18:10:00Z', to: 'laptop-gj8dfmlk', files: 12 }, lastApply: { at: '2026-10-09T18:00:00Z', from: 'LAPTOP-GJ8DFMLK', files: 3, keptNewerHere: 1 }, held: 1 }));
   run();
-  assert.match(live(), /\| Data copy \| HELD \| sent 12 file\(s\) to laptop-gj8dfmlk at 2026-10-09T18:10:00Z; applied 3 from LAPTOP-GJ8DFMLK at 2026-10-09T18:00:00Z \(1 newer here kept\); 1 package\(s\) HELD: queue data-apply \|/);
-  // a full copy streaming in parts, with files that could not be packed yet
+  assert.match(live(), /\| Data copy \| HELD \| sent 12 file\(s\) to laptop-gj8dfmlk at 2026-10-09T18:10:00Z \(\d+ min ago\); applied 3 from LAPTOP-GJ8DFMLK at 2026-10-09T18:00:00Z \(\d+ min ago\) \(1 newer here kept\); 1 package\(s\) HELD: queue data-apply \|/);
+  // The age is read as UTC whatever this machine's zone is: an hour out either
+  // way is exactly the failure it exists to stop, so the number is checked.
+  writeFileSync(join(ops, 'data-sync', 'state.json'), JSON.stringify({ lastSend: { at: minsAgo(90), to: 'alpha-serv-01', files: 7 } }));
+  run();
+  assert.match(live(), /\| Data copy \| ON \| sent 7 file\(s\) to alpha-serv-01 at \S+ \(9[01] min ago\) \|/, live());
+
+  // OWED, not ON, while leftBytes or notPacked say something did not go.
+  // Worker1's last send on 2026-10-11 left 89 MB behind 37 minutes before it
+  // stood down, and a standby sends nothing, so the backlog cannot move until
+  // Alpha serves there again -- and the row read `ON` over it for 36 hours.
+  // A serving machine working through a backlog is owed too; the age beside
+  // the send is what says whether it is moving.
   writeFileSync(join(ops, 'data-sync', 'state.json'), JSON.stringify({ lastSend: { at: '2026-10-09T19:27:00Z', to: 'alpha-serv-01', files: 41, leftBytes: 4513918156, notPacked: 3 } }));
   run();
-  assert.match(live(), /\| Data copy \| ON \| sent 41 file\(s\) to alpha-serv-01 at 2026-10-09T19:27:00Z \(4305 MB still to send\) \(3 file\(s\) not packed yet, tried again each pass\) \|/);
+  assert.match(live(), /\| Data copy \| OWED \| sent 41 file\(s\) to alpha-serv-01 at 2026-10-09T19:27:00Z \(\d+ min ago\) \(4305 MB still to send\) \(3 file\(s\) not packed yet, tried again each pass\) \|/);
+  // Nothing owed is still ON, and HELD still wins over both.
+  writeFileSync(join(ops, 'data-sync', 'state.json'), JSON.stringify({ lastSend: { at: '2026-10-09T19:27:00Z', to: 'alpha-serv-01', files: 41 }, held: 2 }));
+  run();
+  assert.match(live(), /\| Data copy \| HELD \|/);
 
   // Covering: this machine serves for the primary, and the page says so.
   writeFileSync(join(ops, 'role.json'), JSON.stringify({ role: 'covering', primary: 'laptop-gj8dfmlk', since: '2026-10-09T18:02:00Z' }));
@@ -1354,6 +1485,25 @@ test('the live report is written every pass, and a stopped self-heal is started 
   md = live();
   assert.match(md, /\| Alpha \(backend, site, alpha-ai\.uk\) \| LIVE \|/);
   assert.match(md, /\| Role \| COVERING \| this machine serves Alpha for laptop-gj8dfmlk since 2026-10-09T18:02:00Z; automatic cover: covering for laptop-gj8dfmlk/);
+
+  // The checkout, which this page did not carry while the coordinator
+  // machine's always has. On 2026-10-12 Worker1 sat on c1aa4356 over four
+  // untracked scripts\worker1-* paths: self-update.mjs:126 reads
+  // `git status --porcelain`, which counts ?? entries. The only place that
+  // said so was the autopilot report, which publishes when something ran and
+  // whose note publishes once when it changes -- so the page read first
+  // looked ordinary while the machine ran code from before the last two fixes.
+  // CURRENT, the remembered time and the clearing are covered on the
+  // coordinator machine's page below, whose harness can actually update.
+  writeFileSync(join(work, 'scripts', 'worker1-small-render.py'), 'print(1)\n');
+  r = run();
+  md = live();
+  assert.match(md, /\| Checkout \| STALE \| checkout \S+ did NOT update \(self-update exit 1\).*uncommitted changes/);
+  assert.match(md, /worker1-small-render\.py/, 'the path that is holding it is named');
+  // An age, because 'did NOT update' says nothing about whether that happened
+  // a minute or a day ago.
+  assert.match(md, /\(stale \(\d+ min ago\)\) \|/);
+  rmSync(join(work, 'scripts', 'worker1-small-render.py'));
 });
 
 test('a pass that updates its checkout finishes with the new code, so it is never silent', { skip }, () => {
@@ -1578,8 +1728,22 @@ test('a machine that does not run Alpha gets the coordinator and its checkout, n
   run(OK);
   md = live();
   assert.match(md, /^# Coordinator is LISTENING - LAPTOP-GJ8DFMLK/, 'a stale checkout is not a down coordinator');
-  assert.match(md, /\| Checkout \| STALE \| checkout [0-9a-f]+ did NOT update \(self-update exit 1\): self-update: working copy has uncommitted changes; local changes: \?\? scripts\/local\.txt \|/);
+  assert.match(md, /\| Checkout \| STALE \| checkout [0-9a-f]+ did NOT update \(self-update exit 1\): self-update: working copy has uncommitted changes; local changes: \?\? scripts\/local\.txt \(stale \(0 min ago\)\) \|/);
   assert.equal(liveJson().checkout.stale, true);
+  // When the failure started, not when a pass noticed it: 'did NOT update'
+  // says nothing about whether that was a minute or a day ago, and Worker1 sat
+  // stale for 84 minutes on 2026-10-12 with no page saying so.
+  const stateOf = () => JSON.parse(readFileSync(join(ops, 'autopilot', 'state.json'), 'utf8'));
+  const since = stateOf().checkoutStuckAt;
+  assert.match(since, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/, since);
+  run(OK);
+  assert.equal(stateOf().checkoutStuckAt, since, 'a later pass keeps the first failure\'s time');
+  // Cleared when it updates again, so a fixed checkout does not read as stale.
+  rmSync(join(work, 'scripts', 'local.txt'));
+  run(OK);
+  assert.match(live(), /\| Checkout \| CURRENT \|/);
+  assert.equal(stateOf().checkoutStuckAt, '');
+  assert.equal(liveJson().checkout.stale, false);
 });
 
 // On 2026-10-09 a file in the full copy was too big for the standing check's

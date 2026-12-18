@@ -442,6 +442,25 @@ function Iso-Text($v) {
   return [string]$v
 }
 
+# How old that time is, in minutes, beside the time itself. The live page's
+# header is this machine's local time and every time inside it is UTC, so a
+# reader subtracting by eye is an hour out -- which is how a five-minute-old
+# deck receipt came to be reported as stale and then withdrawn. The age is the
+# part a reader acts on, so it goes next to the number rather than being left
+# as arithmetic. AssumeUniversal, because a Z-less time in one of these
+# receipts is still UTC; a time ahead of this clock is said to be, never shown
+# as a negative age.
+function Get-AgeNote($Iso, $Now) {
+  $text = Iso-Text $Iso
+  if (-not $text) { return '' }
+  $t = [datetime]::MinValue
+  if (-not [datetime]::TryParse($text, [Globalization.CultureInfo]::InvariantCulture,
+      [Globalization.DateTimeStyles]::AdjustToUniversal -bor [Globalization.DateTimeStyles]::AssumeUniversal, [ref]$t)) { return '' }
+  $min = [int][math]::Floor(($Now.ToUniversalTime() - $t).TotalMinutes)
+  if ($min -lt 0) { return ' (ahead of this clock)' }
+  return " ($min min ago)"
+}
+
 # Cut anything that looks like a credential before a line leaves the machine.
 function Redact([string]$t) {
   # Progress bars (ollama, npm) redraw with escape codes and carriage returns:
@@ -785,6 +804,16 @@ if ($updateExit -eq 10) {
 # this repository then stops reaching the machine. Say why, in every report.
 $head = (git -C $repo rev-parse --short HEAD 2>$null | Out-String).Trim()
 $checkoutNote = "checkout $head is current"
+# Since when, so the live page can say how long. A machine that stopped taking
+# updates is still running the code it had, and 'did NOT update' tells a reader
+# nothing about whether that happened a minute or a day ago.
+# Iso-Text, not [string]: this value round-trips through state.json, and
+# PowerShell 7 reads its ISO text back out of JSON as a date, so [string] would
+# rewrite it in this machine's culture format on the next pass -- the decks
+# receipt's bug, with a file behind it this time.
+$checkoutStuckAt = if ($state -and $state.checkoutStuckAt) { Iso-Text $state.checkoutStuckAt } else { '' }
+if ($updateExit -eq 0) { $checkoutStuckAt = '' }
+elseif (-not $checkoutStuckAt) { $checkoutStuckAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'") }
 if ($updateExit -ne 0) {
   $why = ($update -split "`r?`n" | Where-Object { $_ -match 'reason|refus|uncommitted|diverg|fail|error' } | Select-Object -First 3) -join ' / '
   $paths = @(git -C $repo status --porcelain 2>$null | Select-Object -First 15)
@@ -820,6 +849,20 @@ $bridgeLines = New-Object System.Collections.ArrayList
 $bridgeDown = $false
 $bridgeHeld = $false
 $bridgeOff = $false
+# Reported when it changes, like every other standing check in this file. A
+# bridge that stays down -- or a standby whose bridges stay off on purpose --
+# is one state, not one event every five minutes. Without this the check added
+# its entry to $ran on every pass, and $ran is the push gate below
+# (`if (-not $ran.Count -and -not (...))  { 'nothing new to run' }`), so
+# status/laptop41-autopilot took 380 commits in the 35 hours after Worker1
+# stood down and 272 of them said 'off: standby' twice over. That branch being
+# quiet unless something ran is what tells a stalled autopilot from an idle
+# one, so the noise cost the branch its only signal.
+# The key is the task states and what was done about them, never the lines:
+# a last-run time moves on its own, and channel-watch's rule is that a verdict
+# line carries no age.
+$bridgeStates = New-Object System.Collections.ArrayList
+$bridgeKey = if ($state -and $state.bridgeKey) { [string]$state.bridgeKey } else { '' }
 if ((Get-Command Get-ScheduledTask -EA SilentlyContinue) -and (Get-Command Get-NetTCPConnection -EA SilentlyContinue)) {
   foreach ($b in @(@{ task = 'alpha-music bridge'; port = 8790; log = 'alpha-music-bridge.log' }, @{ task = 'alpha-image bridge'; port = 7861; log = 'alpha-image-bridge.log' })) {
     $registered = Get-ScheduledTask -TaskName $b.task -EA SilentlyContinue
@@ -840,6 +883,7 @@ if ((Get-Command Get-ScheduledTask -EA SilentlyContinue) -and (Get-Command Get-N
     $bridgePlan = Get-BridgePlan ([string]$registered.State) $standby
     if (-not $bridgePlan.restart) {
       if ($bridgePlan.fault) { $bridgeHeld = $true } else { $bridgeOff = $true }
+      [void]$bridgeStates.Add("$($b.task)=$($registered.State):$(if ($bridgePlan.fault) { 'held' } else { 'off' })")
       [void]$bridgeLines.Add("'$($b.task)' was not listening on $($b.port): $($bridgePlan.note)")
       continue
     }
@@ -858,6 +902,7 @@ if ((Get-Command Get-ScheduledTask -EA SilentlyContinue) -and (Get-Command Get-N
     while ((Get-Date) -lt $deadline -and -not (Get-NetTCPConnection -LocalPort $b.port -State Listen -EA SilentlyContinue)) { Start-Sleep -Seconds 3 }
     $up = [bool](Get-NetTCPConnection -LocalPort $b.port -State Listen -EA SilentlyContinue)
     if (-not $up) { $bridgeDown = $true }
+    [void]$bridgeStates.Add("$($b.task)=$($registered.State):$(if ($up) { 'up' } else { 'down' })")
     [void]$bridgeLines.Add("'$($b.task)' was not listening on $($b.port): restarted, " + $(if ($up) { 'it answers now' } else { "still nothing on $($b.port) after 45s (its log is in %TEMP%)" }))
   }
 }
@@ -866,8 +911,16 @@ if ($bridgeLines.Count) {
   # people to do different things, and matching the lines back would have to be
   # revisited every time one of them is reworded.
   $bridgeWhy = @(); if ($bridgeDown) { $bridgeWhy += 'still down' }; if ($bridgeHeld) { $bridgeWhy += 'disabled' }
-  [void]$ran.Add([ordered]@{ id = "auto-bridges-$stamp"; do = 'bridges (standing)'; result = $(if ($bridgeWhy.Count) { "1 ($($bridgeWhy -join ', '))" } elseif ($bridgeOff) { '0 (off: standby)' } else { '0 (restarted)' }); at = (Get-Date).ToString('s'); seconds = 0; tail = ($bridgeLines -join "`n") })
+  $key = ($bridgeStates -join '|')
+  if ($key -ne $bridgeKey) {
+    [void]$ran.Add([ordered]@{ id = "auto-bridges-$stamp"; do = 'bridges (standing)'; result = $(if ($bridgeWhy.Count) { "1 ($($bridgeWhy -join ', '))" } elseif ($bridgeOff) { '0 (off: standby)' } else { '0 (restarted)' }); at = (Get-Date).ToString('s'); seconds = 0; tail = ($bridgeLines -join "`n") })
+  }
+  $bridgeKey = $key
   $bridgeLines | ForEach-Object { Write-Host $_ }
+} else {
+  # Every bridge answering clears the key, so the next one to go down is
+  # reported rather than matched against a state from hours ago.
+  $bridgeKey = ''
 }
 
 # 3. Run what has not run.
@@ -976,7 +1029,7 @@ foreach ($a in $queued) {
   Write-Host ("{0} {1}: {2}" -f $p.id, $p.do, $code)
   # Saved now, not at the end: a pass stopped by the task's time limit would
   # otherwise run every action of it again on the next pass.
-  $mid = [ordered]@{ done = $done; history = @($state.history | Where-Object { $_ }); lastRun = (Get-Date).ToString('s'); checkoutNote = $(if ($state) { [string]$state.checkoutNote } else { '' }); brainKey = $(if ($state) { [string]$state.brainKey } else { '' }); syncKey = $(if ($state) { [string]$state.syncKey } else { '' }); deckKey = $(if ($state) { [string]$state.deckKey } else { '' }); deckAt = $(if ($state) { [string]$state.deckAt } else { '' }); auditAt = $(if ($state) { [string]$state.auditAt } else { '' }); watchKey = $(if ($state) { [string]$state.watchKey } else { '' }); homeWifiKey = $(if ($state) { [string]$state.homeWifiKey } else { '' }); homeWifiJoinAt = $(if ($state) { [string]$state.homeWifiJoinAt } else { '' }); homeWifiRestartAt = $(if ($state) { [string]$state.homeWifiRestartAt } else { '' }); dataSyncKey = $(if ($state) { [string]$state.dataSyncKey } else { '' }); dataSyncAt = $(if ($state) { [string]$state.dataSyncAt } else { '' }); pending = @(@($ran) + $pending) }
+  $mid = [ordered]@{ done = $done; history = @($state.history | Where-Object { $_ }); lastRun = (Get-Date).ToString('s'); checkoutNote = $(if ($state) { [string]$state.checkoutNote } else { '' }); checkoutStuckAt = $checkoutStuckAt; bridgeKey = $bridgeKey; brainKey = $(if ($state) { [string]$state.brainKey } else { '' }); syncKey = $(if ($state) { [string]$state.syncKey } else { '' }); deckKey = $(if ($state) { [string]$state.deckKey } else { '' }); deckAt = $(if ($state) { [string]$state.deckAt } else { '' }); auditAt = $(if ($state) { [string]$state.auditAt } else { '' }); watchKey = $(if ($state) { [string]$state.watchKey } else { '' }); homeWifiKey = $(if ($state) { [string]$state.homeWifiKey } else { '' }); homeWifiJoinAt = $(if ($state) { [string]$state.homeWifiJoinAt } else { '' }); homeWifiRestartAt = $(if ($state) { [string]$state.homeWifiRestartAt } else { '' }); dataSyncKey = $(if ($state) { [string]$state.dataSyncKey } else { '' }); dataSyncAt = $(if ($state) { [string]$state.dataSyncAt } else { '' }); pending = @(@($ran) + $pending) }
   $mid | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $statePath -Encoding UTF8
 }
 
@@ -1282,7 +1335,7 @@ $noteChanged = -not $state -or [string]$state.checkoutNote -ne $checkoutNote
 # which is still better than losing all of them to the first failed push. And
 # if the push lands but the clearing write does not, the next pass reports the
 # same entries twice, which is the harmless direction.
-$stateOut = [ordered]@{ done = $done; history = $history; lastRun = (Get-Date).ToString('s'); checkoutNote = $checkoutNote; brainKey = $brainKey; syncKey = $syncKey; deckKey = $deckKey; deckAt = $deckAt; auditAt = $auditAt; watchKey = $watchKey; homeWifiKey = $wifiKey; homeWifiJoinAt = $wifiJoinAt; homeWifiRestartAt = $wifiRestartAt; dataSyncKey = $dsKey; dataSyncAt = $dsAt; pending = @(@($ran) | Select-Object -First 20) }
+$stateOut = [ordered]@{ done = $done; history = $history; lastRun = (Get-Date).ToString('s'); checkoutNote = $checkoutNote; checkoutStuckAt = $checkoutStuckAt; bridgeKey = $bridgeKey; brainKey = $brainKey; syncKey = $syncKey; deckKey = $deckKey; deckAt = $deckAt; auditAt = $auditAt; watchKey = $watchKey; homeWifiKey = $wifiKey; homeWifiJoinAt = $wifiJoinAt; homeWifiRestartAt = $wifiRestartAt; dataSyncKey = $dsKey; dataSyncAt = $dsAt; pending = @(@($ran) | Select-Object -First 20) }
 $stateOut | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $statePath -Encoding UTF8
 # 3c. The live report (autofix.heartbeat): every pass, whatever else did or
 # did not happen, one short page on status/<channel>-live says whether Alpha is
@@ -1371,6 +1424,14 @@ if ($control -and $control.autofix -and $control.autofix.heartbeat) {
     if ($sh.last -and $sh.last.unfinished) { $heal.unfinished = "the last pass did not finish ($($sh.last.unfinished.why), at $($sh.last.unfinished.stage))" }
     if ($heal.state -eq 'STOPPED') { $heal.why = SelfHeal-WhyQuiet }
   }
+  # Defined for both branches below: the standby one probes 8001 too now, and
+  # a copy of these in each would be a second place for the timeout to drift.
+  $probe = {
+    param([string]$uri, [int]$sec)
+    try { return [int](Invoke-WebRequest -Uri $uri -UseBasicParsing -TimeoutSec $sec -EA Stop).StatusCode }
+    catch { $r = $_.Exception.Response; if ($r -and $r.StatusCode) { return [int]$r.StatusCode }; return 0 }
+  }
+  $said = { param($c) if ($c) { "$c" } else { 'no answer' } }
   if ($heal.state -eq 'RUNNING' -and $sh.last -and $sh.last.probes) {
     $parts = [ordered]@{ backend = $sh.last.probes.backend; site = $sh.last.probes.frontend; 'alpha-ai.uk' = $sh.last.probes.public }
     $down = @($parts.Keys | Where-Object { -not ($parts[$_] -and $parts[$_].ok -eq $true) })
@@ -1390,12 +1451,6 @@ if ($control -and $control.autofix -and $control.autofix.heartbeat) {
     # connector with no origin behind it against nothing listening at all,
     # which send an operator to different places. Same shape as the standby
     # branch below, which has always read the public URL this way.
-    $probe = {
-      param([string]$uri, [int]$sec)
-      try { return [int](Invoke-WebRequest -Uri $uri -UseBasicParsing -TimeoutSec $sec -EA Stop).StatusCode }
-      catch { $r = $_.Exception.Response; if ($r -and $r.StatusCode) { return [int]$r.StatusCode }; return 0 }
-    }
-    $said = { param($c) if ($c) { "$c" } else { 'no answer' } }
     $code = & $probe 'http://127.0.0.1:8001/health' 8
     # 4173 as the standby branch below hardcodes it: the site port is Vite
     # preview's and is not a parameter of this script.
@@ -1408,15 +1463,36 @@ if ($control -and $control.autofix -and $control.autofix.heartbeat) {
   # A standby serves nothing here, on purpose: say who does, and say loudly if
   # anything here is serving too, since two Alphas write two histories.
   if ($hbAlpha -and $standby) {
+    # Holding the port is not being Alpha. On 2026-10-12 at 18:56Z Laptop41's
+    # AlphaPanelFeed helper came up on 8001 and this row read STANDBY BUT
+    # SERVING / "two Alphas", while the deck-liveness check in the same pass
+    # set said backend (/health) -> the backend does not answer. The port
+    # alone cannot tell a second Alpha from a squatter, and the two want
+    # opposite remedies: alpha-standdown stops services that are already
+    # stopped, and alpha-standup would fail to bind a port something else
+    # holds. Only 8001 is probed -- it has /health, read the same way as the
+    # branch above -- while the site stays port-only, because Vite preview may
+    # serve HTTPS with its own certificate here (the Decks row reads it as
+    # https://127.0.0.1:4173) and Invoke-WebRequest has no -k, so probing it
+    # would turn a self-signed site into a false squatter.
     $here = @()
-    try { if (Get-NetTCPConnection -LocalPort 8001 -State Listen -EA Stop) { $here += 'backend' } } catch { }
+    $squat = @()
+    try {
+      if (Get-NetTCPConnection -LocalPort 8001 -State Listen -EA Stop) {
+        $hc = & $probe 'http://127.0.0.1:8001/health' 8
+        if ($hc -ge 200 -and $hc -lt 400) { $here += 'backend' }
+        else { $squat += "the backend port 8001 (it answered $(& $said $hc))" }
+      }
+    } catch { }
     try { if (Get-NetTCPConnection -LocalPort 4173 -State Listen -EA Stop) { $here += 'site' } } catch { }
     if (Get-Process -Name cloudflared -EA SilentlyContinue) { $here += 'connector' }
     $pub = 0
     try { $pub = [int](Invoke-WebRequest -Uri 'https://alpha-ai.uk/' -UseBasicParsing -TimeoutSec 10 -EA Stop).StatusCode } catch { $r = $_.Exception.Response; if ($r -and $r.StatusCode) { $pub = [int]$r.StatusCode } }
-    $alpha.verdict = if ($here.Count) { 'STANDBY BUT SERVING' } else { 'STANDBY' }
+    $alpha.verdict = if ($here.Count) { 'STANDBY BUT SERVING' } elseif ($squat.Count) { 'STANDBY, PORT HELD' } else { 'STANDBY' }
     $alpha.detail = "Alpha serves from $($role.primary): alpha-ai.uk $(if ($pub) { $pub } else { 'no answer' }); " +
-      $(if ($here.Count) { "running HERE too: $($here -join ', ') (two Alphas: queue alpha-standdown again, or alpha-standup to serve here)" } else { 'nothing of Alpha runs here' })
+      $(if ($here.Count) { "running HERE too: $($here -join ', ') (two Alphas: queue alpha-standdown again, or alpha-standup to serve here)" }
+        elseif ($squat.Count) { "nothing of Alpha runs here, but $($squat -join ', ') is held by something that is not Alpha: Alpha could not start here until it lets the port go, and neither alpha-standdown nor alpha-standup is the remedy -- stop that process on the machine" }
+        else { 'nothing of Alpha runs here' })
     $alpha.checked_by = 'this pass'
     $heal.state = 'OFF (standby)'; $heal.why = ''; $heal.unfinished = ''
   }
@@ -1458,10 +1534,20 @@ if ($control -and $control.autofix -and $control.autofix.heartbeat) {
   if (Test-Path -LiteralPath $dsFile) { try { $dsState = Get-Content -LiteralPath $dsFile -Raw | ConvertFrom-Json } catch { } }
   if ($dsState) {
     $parts = @()
-    if ($dsState.lastSend) { $parts += "sent $($dsState.lastSend.files) file(s) to $($dsState.lastSend.to) at $(Iso-Text $dsState.lastSend.at)$(if ([int64]$dsState.lastSend.leftBytes) { " ($([math]::Round([int64]$dsState.lastSend.leftBytes / 1MB)) MB still to send)" })$(if ([int]$dsState.lastSend.notPacked) { " ($($dsState.lastSend.notPacked) file(s) not packed yet, tried again each pass)" })" }
-    if ($dsState.lastApply) { $parts += "applied $($dsState.lastApply.files) from $($dsState.lastApply.from) at $(Iso-Text $dsState.lastApply.at)$(if ([int]$dsState.lastApply.keptNewerHere) { " ($($dsState.lastApply.keptNewerHere) newer here kept)" })" }
+    if ($dsState.lastSend) { $parts += "sent $($dsState.lastSend.files) file(s) to $($dsState.lastSend.to) at $(Iso-Text $dsState.lastSend.at)$(Get-AgeNote $dsState.lastSend.at $now)$(if ([int64]$dsState.lastSend.leftBytes) { " ($([math]::Round([int64]$dsState.lastSend.leftBytes / 1MB)) MB still to send)" })$(if ([int]$dsState.lastSend.notPacked) { " ($($dsState.lastSend.notPacked) file(s) not packed yet, tried again each pass)" })" }
+    if ($dsState.lastApply) { $parts += "applied $($dsState.lastApply.files) from $($dsState.lastApply.from) at $(Iso-Text $dsState.lastApply.at)$(Get-AgeNote $dsState.lastApply.at $now)$(if ([int]$dsState.lastApply.keptNewerHere) { " ($($dsState.lastApply.keptNewerHere) newer here kept)" })" }
     if ([int]$dsState.held) { $parts += "$($dsState.held) package(s) HELD: queue data-apply" }
-    $data.state = if ([int]$dsState.held) { 'HELD' } else { 'ON' }
+    # OWED, not ON, while leftBytes or notPacked say something did not go.
+    # On 2026-10-11 Worker1's last send left 89 MB behind 37 minutes before it
+    # stood down, and a standby sends nothing (alpha-data-sync.ps1: only a
+    # machine whose backend answers here sends, once more after it stops), so
+    # that backlog cannot move until Alpha serves here again. The row read
+    # `ON` for 36 hours over it. This is not a staleness judgement with a
+    # threshold to pick: leftBytes is the script's own count of what it did
+    # not send, and a serving machine working through a backlog is owed too --
+    # the age beside the send is what says whether it is moving.
+    $owed = $dsState.lastSend -and ([int64]$dsState.lastSend.leftBytes -gt 0 -or [int]$dsState.lastSend.notPacked -gt 0)
+    $data.state = if ([int]$dsState.held) { 'HELD' } elseif ($owed) { 'OWED' } else { 'ON' }
     $data.detail = if ($parts.Count) { $parts -join '; ' } else { 'baseline set; nothing sent or applied yet' }
   } elseif ($ds) { $data.state = 'ON'; $data.detail = "copying with $($ds.peer); no pass yet" }
   $decks = [ordered]@{ summary = 'not checked yet'; not_live = @(); checked_at = $null }
@@ -1486,9 +1572,16 @@ if ($control -and $control.autofix -and $control.autofix.heartbeat) {
       $counts = @($verdicts | Group-Object | ForEach-Object { "$($_.Count) $($_.Name.ToLower())" })
       $decks.summary = $counts -join ', '
       $decks.not_live = $(if ($r.sources) { $notLive } else { @($r.not_live) })
-      $decks.checked_at = [string]$r.checked_at
+      # Iso-Text, not [string]: PowerShell 7 reads the receipt's ISO time out
+      # of JSON as a date, and [string] on a date gives this machine's culture
+      # format -- `10/07/2026 02:30:00`, with no zone on it at all, into the
+      # page and into live.json. 5.1 leaves it text, so the two hosts printed
+      # the row differently and only the 5.1 one was ever looked at.
+      $decks.checked_at = Iso-Text $r.checked_at
     } catch { $decks.summary = 'receipt unreadable' }
   }
+  # One shape for both pages: this one and the coordinator machine's below.
+  $checkout = [ordered]@{ stale = ($updateExit -ne 0); note = (Redact $checkoutNote); since = $checkoutStuckAt }
   $syncState = (($syncKey -replace '^\d+ ', '') -split ' \| ' | Where-Object { $_ -match '^(IN SYNC|DELIVERED|REFUSED|FAILED|WAITING|STOP)' } | Select-Object -First 1)
   if (-not $syncState) { $syncState = $(if ($sync) { 'no state yet' } else { 'off' }) }
   $syncState = Redact $syncState
@@ -1501,10 +1594,18 @@ if ($control -and $control.autofix -and $control.autofix.heartbeat) {
     "| Role | $($cover.role) | $(Redact $cover.detail) |",
     "| Data copy | $($data.state) | $(Redact $data.detail) |",
     "| Repair agent (self-heal) | $($heal.state) | $(if ($standby) { 'off on purpose: another machine serves Alpha' } elseif ($null -ne $heal.age_min) { "last pass $($heal.age_min) min ago, $($heal.repairs) repair(s) in it" } else { 'no log: run scripts\repair-alpha-host.ps1' })$(if ($heal.unfinished) { "; $($heal.unfinished)" })$(if ($heal.why) { "; $($heal.why)" })$(if ($heal.snapshot) { "; $($heal.snapshot)" })$(if ($heal.restarted) { "; $($heal.restarted)" }) |",
-    "| Decks | $($decks.summary) | $(if ($decks.not_live.Count) { 'not live: ' + ($decks.not_live -join '; ') } else { 'all data decks live' })$(if ($decks.checked_at) { " (checked $($decks.checked_at))" }) |",
+    "| Decks | $($decks.summary) | $(if ($decks.not_live.Count) { 'not live: ' + ($decks.not_live -join '; ') } else { 'all data decks live' })$(if ($decks.checked_at) { " (checked $($decks.checked_at)$(Get-AgeNote $decks.checked_at $now))" }) |",
+    # The coordinator machine's page below has carried this row from the start;
+    # this one did not, and a checkout that stopped updating said so only in
+    # the autopilot report -- a branch that is published when something ran,
+    # and the note's own publish fires once when it changes. So on 2026-10-12
+    # Worker1 sat on c1aa4356 over four untracked scripts\worker1-* paths while
+    # the page it is read from first looked ordinary, showing a verdict from
+    # code that had been fixed an hour earlier. The age is the actionable part.
+    "| Checkout | $(if ($checkout.stale) { 'STALE' } else { 'CURRENT' }) | $($checkout.note)$(if ($checkout.stale) { " (stale$(Get-AgeNote $checkout.since $now))" }) |",
     "| Live sync | $(($syncState -split ':')[0]) | $syncState |", ''
   ) -join "`n"
-  $json = [ordered]@{ at = $now.ToString('o'); machine = $env:COMPUTERNAME; alpha = $alpha; role = $cover; data = $data; selfheal = $heal; decks = $decks; sync = $syncState } | ConvertTo-Json -Depth 5
+  $json = [ordered]@{ at = $now.ToString('o'); machine = $env:COMPUTERNAME; alpha = $alpha; role = $cover; data = $data; selfheal = $heal; decks = $decks; checkout = $checkout; sync = $syncState } | ConvertTo-Json -Depth 5
   # The Host runs the coordinator and an agent, not Alpha, so the page above
   # is about a machine that is not here: with no self-heal log the Alpha row
   # falls through to probing 127.0.0.1:8001 and calls a no-answer DOWN. It is
@@ -1534,8 +1635,8 @@ if ($control -and $control.autofix -and $control.autofix.heartbeat) {
       # operator somewhere different from nothing listening at all.
       $coord.detail = 'answered but not ok: ' + $hz.Substring(0, [math]::Min(160, $hz.Length))
     }
-    $stale = $updateExit -ne 0
-    $note = Redact $checkoutNote
+    $stale = $checkout.stale
+    $note = $checkout.note
     $headline = "coordinator $($coord.verdict); checkout $(if ($stale) { 'STALE' } else { 'current' })"
     $md = @(
       "# Coordinator is $($coord.verdict) - $env:COMPUTERNAME, $($now.ToString('yyyy-MM-dd HH:mm zzz'))", '',
@@ -1543,10 +1644,10 @@ if ($control -and $control.autofix -and $control.autofix.heartbeat) {
       'This machine does not run Alpha, so its rows are the coordinator and this checkout.', '',
       '| Check | State | Detail |', '|---|---|---|',
       "| Coordinator (/healthz on $port) | $($coord.verdict) | $($coord.detail) |",
-      "| Checkout | $(if ($stale) { 'STALE' } else { 'CURRENT' }) | $note |",
+      "| Checkout | $(if ($stale) { 'STALE' } else { 'CURRENT' }) | $note$(if ($stale) { " (stale$(Get-AgeNote $checkout.since $now))" }) |",
       "| Live sync | $(($syncState -split ':')[0]) | $syncState |", ''
     ) -join "`n"
-    $json = [ordered]@{ at = $now.ToString('o'); machine = $env:COMPUTERNAME; role = 'coordinator'; coordinator = $coord; checkout = [ordered]@{ stale = $stale; note = $note }; sync = $syncState } | ConvertTo-Json -Depth 5
+    $json = [ordered]@{ at = $now.ToString('o'); machine = $env:COMPUTERNAME; role = 'coordinator'; coordinator = $coord; checkout = $checkout; sync = $syncState } | ConvertTo-Json -Depth 5
   }
   Publish-Live $md $json $headline
 }
