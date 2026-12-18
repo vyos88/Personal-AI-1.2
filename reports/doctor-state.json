@@ -1,14 +1,44 @@
 {
     "cloudSeen":  "29c89472be5a6808facc560da4e6339572d9ac89",
-    "lastRun":  "2026-12-18T00:41:14",
+    "lastRun":  "2026-12-18T00:56:44",
     "handoffSeen":  "932c8eb8a92d3e846c8b3ba8f74c3e2979facae9",
     "open":  {
-                 "standby, but the backend runs here (pid # python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here":  {
-                                                                                                                                                          "since":  "2026-12-18T00:41:14",
-                                                                                                                                                          "runs":  1,
-                                                                                                                                                          "text":  "standby, but the backend runs here (pid 23148 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here"
-                                                                                                                                                      }
+                 "no device on the home network has called the backend in the last couple of minutes: the deck panel is not reaching this machine":  {
+                                                                                                                                                         "since":  "2026-12-18T00:56:44",
+                                                                                                                                                         "runs":  1,
+                                                                                                                                                         "text":  "no device on the home network has called the backend in the last couple of minutes: the deck panel is not reaching this machine"
+                                                                                                                                                     },
+                 "self-heal is installed but its log is # min old: its task is not starting passes: check its last result as Administrator (#x# = still running, # = config unreadable, # = a pass did not finish)":  {
+                                                                                                                                                                                                                          "since":  "2026-12-18T00:56:44",
+                                                                                                                                                                                                                          "runs":  1,
+                                                                                                                                                                                                                          "text":  "self-heal is installed but its log is 1372 min old: its task is not starting passes: check its last result as Administrator (0x00041301 = still running, 3 = config unreadable, 4 = a pass did not finish)"
+                                                                                                                                                                                                                      },
+                 "the build is older than the source: the site shows the old Alpha until dist is rebuilt; # newer file(s) under src\\ are tests, which a build does not ship":  {
+                                                                                                                                                                                    "since":  "2026-12-18T00:56:44",
+                                                                                                                                                                                    "runs":  1,
+                                                                                                                                                                                    "text":  "the build is older than the source: the site shows the old Alpha until dist is rebuilt; 1 newer file(s) under src\\ are tests, which a build does not ship"
+                                                                                                                                                                                },
+                 "no machine offers alpha.image: the image bridge has nowhere to send work":  {
+                                                                                                  "since":  "2026-12-18T00:56:44",
+                                                                                                  "runs":  1,
+                                                                                                  "text":  "no machine offers alpha.image: the image bridge has nowhere to send work"
+                                                                                              },
+                 "the public site serves \u003cbundle\u003e, which this machine\u0027s # does not: Cloudflare cache or another origin/connector is answering for alpha-ai.uk":  {
+                                                                                                                                                                                    "since":  "2026-12-18T00:56:44",
+                                                                                                                                                                                    "runs":  1,
+                                                                                                                                                                                    "text":  "the public site serves /assets/main-jPEpvarr.js, which this machine\u0027s 4173 does not: Cloudflare cache or another origin/connector is answering for alpha-ai.uk"
+                                                                                                                                                                                },
+                 "image backend on http://#.#.#.#:# answers # to /sdapi/v#/sd-models: still loading, or broken (chat images fail)":  {
+                                                                                                                                         "since":  "2026-12-18T00:56:44",
+                                                                                                                                         "runs":  1,
+                                                                                                                                         "text":  "image backend on http://127.0.0.1:7861 answers 503 to /sdapi/v1/sd-models: still loading, or broken (chat images fail)"
+                                                                                                                                     },
+                 "no machine offers alpha.music: a queued track waits forever":  {
+                                                                                     "since":  "2026-12-18T00:56:44",
+                                                                                     "runs":  1,
+                                                                                     "text":  "no machine offers alpha.music: a queued track waits forever"
+                                                                                 }
              },
-    "lastPost":  "2026-12-18T00:41:14",
+    "lastPost":  "2026-12-18T00:56:44",
     "relay":  "relayed status/cloud 29c8947"
 }
