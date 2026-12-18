@@ -1,9 +1,17 @@
-﻿# laptop41 autopilot 20261218-040345
+﻿# laptop41 autopilot 20261218-041345
 
 Host: DESKTOP-41HPLCN   Alpha: C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software
 
 checkout c1aa43562 did NOT update (self-update exit 1): node.exe : self-update: working copy has uncommitted changes /     + FullyQualifiedErrorId : NativeCommandError; local changes:  M scripts/laptop41-doctor.ps1,  M test/laptop41-doctor.test.js, ?? scripts/alpha_song_cover_file.mjs, ?? scripts/alpha_song_cover_jobs.py, ?? scripts/alpha_song_cover_preview.mjs, ?? scripts/alpha_song_cover_preview.py, ?? scripts/alpha_song_cover_render.py, ?? scripts/run-worker1-gpu.ps1, ?? scripts/song-cover-preview-input.png, ?? scripts/song-cover-preview-output/, ?? scripts/worker1-gpu-demand.mjs, ?? scripts/worker1-gpu-demand.mjs.before-cover-preview, ?? scripts/worker1-gpu-demand.mjs.before-song-cover-colours, ?? scripts/worker1-small-output/, ?? scripts/worker1-small-render.py
 queue: 112 action(s) on control/laptop41, all of them already run
+
+## auto-data-sync-task-20261218-041345  data-sync (task 'Alpha Data Copy', run at 2026-12-18T04:10:41)  ->  0 (in step)   (2026-12-18T04:14:05, 0s)
+```
+DATA SYNC DESKTOP-41HPLCN 2026-12-18 04:10 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
+  nothing received
+  SENT 2335 file(s), 20.5 MB written since 2026-12-18T04:00:42Z, to alpha-serv-01
+  PART of a backlog: 25 file(s), 105.0 MB still to send, from 2026-12-18T04:09:05Z; the next pass carries on
+```
 
 ## auto-deck-liveness-20261218-040345  deck-liveness (standing)  ->  2 (not every deck is live)   (2026-12-18T04:03:58, 3s)
 ```
@@ -270,10 +278,5 @@ DATA SYNC DESKTOP-41HPLCN 2026-12-18 03:00 (memory\ at C:\Users\Vyo\Downloads\Vy
   nothing received
   SENT 1655 file(s), 99.6 MB written since 2026-12-18T02:50:43Z, to alpha-serv-01
   PART of a backlog: 698 file(s), 27.7 MB still to send, from 2026-12-18T02:59:59Z; the next pass carries on
-```
-
-## auto-deck-liveness-20261218-025845  deck-liveness (standing)  ->  2 (not every deck is live)   (2026-12-18T02:58:58, 0s)
-```
-DECK DOWN: backend (/health) -> nothing listens on 8001  [decks: all decks]
 ```
 
