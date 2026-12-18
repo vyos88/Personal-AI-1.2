@@ -73,6 +73,7 @@ async function fakeStripe(t) {
     };
     const sub = /^\/v1\/subscriptions\/(.+)$/.exec(req.url);
     if (req.method === 'GET' && sub && subscriptions[sub[1]]) return reply(200, subscriptions[sub[1]]);
+    if (req.method === 'POST' && req.url === '/v1/billing_portal/sessions') return reply(200, { url: 'https://billing.stripe.example/p/session' });
     return reply(404, { error: { message: 'No such thing' } });
   });
   const url = await listen(server);
@@ -294,23 +295,53 @@ test('checkout refuses a cross-site form post', async (t) => {
   assert.equal(status, 415);
 });
 
-test('a legacy Stripe subscription is recorded for migration but grants nothing', async (t) => {
-  const env = await setup(t, { legacyStripe: true, freeTracksPerMonth: 0 });
+test('someone already paying the bridge\'s Stripe plan keeps pro until their paid period ends', async (t) => {
+  let clock = Date.now();
+  const env = await setup(t, { legacyStripe: true, freeTracksPerMonth: 0, now: () => clock });
   await env.request('GET', '/music/billing');
-  env.stripe.subscriptions.sub_1 = { id: 'sub_1', customer: 'cus_1', status: 'active', cancel_at_period_end: false, items: { data: [{ current_period_end: Math.floor(Date.now() / 1000) + 30 * DAY_S }] } };
+  const periodEnd = Math.floor(clock / 1000) + 30 * DAY_S;
+  env.stripe.subscriptions.sub_1 = { id: 'sub_1', customer: 'cus_1', status: 'active', cancel_at_period_end: false, items: { data: [{ current_period_end: periodEnd }] } };
   const delivered = await env.webhook({
     type: 'checkout.session.completed',
     data: { object: { mode: 'subscription', client_reference_id: env.accountId(), customer: 'cus_1', subscription: 'sub_1' } },
-  });
+  }, { at: Math.floor(clock / 1000) });
   assert.deepEqual(delivered, { status: 200, body: { received: true } });
+
+  // Not signed in to Alpha, and Alpha would say free: the paid month still stands.
+  const summary = (await env.request('GET', '/music/billing')).body;
+  assert.equal(summary.plan, 'pro');
+  assert.equal(summary.planSource, 'legacy-stripe');
+  assert.equal(summary.renewsAt, new Date(periodEnd * 1000).toISOString());
+  assert.notEqual((await env.request('POST', '/music/generate', LONG)).status, 402, 'long tracks too');
+  assert.equal((await env.request('POST', '/music/billing/checkout', {})).status, 409, 'nothing more to buy');
+  // Manage opens Stripe's portal, so they can still cancel what they pay for.
+  const portal = await env.request('POST', '/music/billing/portal', {});
+  assert.equal(portal.body.url, 'https://billing.stripe.example/p/session');
+  assert.equal(portal.body.source, 'legacy-stripe');
+
+  // Once the paid period is over (and no renewal arrived), it is Alpha's plan again.
+  clock = (periodEnd + 1) * 1000;
   assert.equal((await env.request('GET', '/music/billing')).body.plan, 'free');
   assert.equal((await env.request('POST', '/music/generate', SETTINGS)).status, 402);
   const saved = JSON.parse(await readFile(env.storePath, 'utf8'));
   assert.equal(saved.customers.cus_1, env.accountId());
-  assert.equal(saved.accounts[env.accountId()].subscription.status, 'active');
 
-  const forged = await env.webhook({ type: 'customer.subscription.deleted', data: { object: { id: 'sub_1', customer: 'cus_1', status: 'canceled' } } }, { secret: 'whsec_wrong' });
+  const forged = await env.webhook({ type: 'customer.subscription.deleted', data: { object: { id: 'sub_1', customer: 'cus_1', status: 'canceled' } } }, { secret: 'whsec_wrong', at: Math.floor(clock / 1000) });
   assert.equal(forged.status, 400);
+});
+
+test('a cancelled legacy subscription stops at once, and a new one cannot be bought', async (t) => {
+  const env = await setup(t, { legacyStripe: true, freeTracksPerMonth: 0 });
+  await env.request('GET', '/music/billing');
+  const periodEnd = Math.floor(Date.now() / 1000) + 30 * DAY_S;
+  env.stripe.subscriptions.sub_2 = { id: 'sub_2', customer: 'cus_2', status: 'active', items: { data: [{ current_period_end: periodEnd }] } };
+  await env.webhook({ type: 'checkout.session.completed', data: { object: { mode: 'subscription', client_reference_id: env.accountId(), customer: 'cus_2', subscription: 'sub_2' } } });
+  assert.equal((await env.request('GET', '/music/billing')).body.plan, 'pro');
+  await env.webhook({ type: 'customer.subscription.deleted', data: { object: { id: 'sub_2', customer: 'cus_2', status: 'canceled', items: { data: [{ current_period_end: periodEnd }] } } } });
+  assert.equal((await env.request('GET', '/music/billing')).body.plan, 'free');
+  const checkout = await env.request('POST', '/music/billing/checkout', {});
+  assert.equal(checkout.body.url, 'https://alpha.example/#/hub/admin/subscriptions', 'buying again happens in Alpha');
+  assert.equal(env.stripe.calls.filter((c) => c.path.startsWith('/v1/checkout')).length, 0);
 });
 
 test('without the legacy Stripe settings there is no webhook', async (t) => {

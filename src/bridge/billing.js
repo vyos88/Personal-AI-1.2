@@ -32,10 +32,13 @@ import { ProtocolError } from '../common/protocol.js';
  *   POST /music/billing/portal    → { url }  Alpha's Subscriptions page (no Stripe Portal)
  *   POST /music/billing/webhook   ← Stripe, only while the legacy Stripe settings are present
  *
- * The bridge's own Stripe plan no longer grants anything. If the old Stripe
- * settings are still configured, the webhook keeps recording what Stripe says
- * into the accounts file, so whoever paid the bridge directly can be found and
- * moved to an Alpha plan; that record is never read to decide a plan.
+ * Nobody new can buy the bridge's own Stripe plan. Someone who already pays
+ * it keeps unlimited tracks until the period they paid for ends, as long as
+ * Stripe says the subscription is still live (`legacyPro`). Nobody who paid
+ * drops to free on deploy. While the old Stripe settings are configured, the
+ * webhook keeps those records current (a cancellation ends it), and Manage
+ * still opens Stripe's Billing Portal for them so they can cancel there.
+ * `scripts/music-legacy-subscribers.mjs` lists them for moving to Alpha plans.
  *
  * Accounts live in one JSON file, written whole and renamed into place, so a
  * crash mid-write leaves the previous file rather than half of one.
@@ -47,6 +50,8 @@ const MAX_WEBHOOK_BYTES = 512 * 1024;
 const SIGNATURE_TOLERANCE_S = 300;
 const MUSIC_PLAN_SCHEMA = 'alpha.monetization.music-plan.v1';
 const MAX_CACHED_PLANS = 1000;
+// past_due keeps access while Stripe retries the card, as it always did.
+const LEGACY_PAID_STATUSES = new Set(['active', 'trialing', 'past_due']);
 const FREE_PLAN = Object.freeze({ plan: 'free', longTracks: false, alphaPlan: null, owner: false, upgradeTo: null });
 
 function sign(secret, value) {
@@ -113,6 +118,17 @@ export function parseMusicPlan(body) {
     owner: body.owner === true,
     upgradeTo: upgrade ? { id: upgrade.id ?? null, name: upgrade.name ?? null, monthlyGbp: upgrade.monthly_gbp ?? null } : null,
   };
+}
+
+/**
+ * Whether an account still holds a live subscription to the bridge's old
+ * Stripe plan. Needs a period end in the future: with the webhook gone, a
+ * cancellation might never arrive, and that must not mean free music forever.
+ */
+export function legacyPaid(entry, nowMs) {
+  const subscription = entry?.subscription;
+  if (!subscription || !LEGACY_PAID_STATUSES.has(subscription.status)) return false;
+  return Number.isFinite(subscription.currentPeriodEnd) && subscription.currentPeriodEnd * 1000 > nowMs;
 }
 
 /** When a subscription's paid period ends, wherever this API version puts it. */
@@ -223,6 +239,16 @@ export function createBilling({
     return plan;
   }
 
+  /**
+   * planFor, plus the bridge's old Stripe subscribers: until their paid
+   * period ends they stay pro, whatever Alpha says.
+   */
+  async function effectivePlan(req, entry) {
+    const plan = await planFor(req);
+    if (plan.plan === 'pro' || !legacyPaid(entry, now())) return plan;
+    return { ...plan, plan: 'pro', longTracks: true, source: 'legacy-stripe' };
+  }
+
   /** The caller's account id, minting one (and its cookie) on a first visit. */
   function account(req, res) {
     const raw = readCookie(req, COOKIE);
@@ -244,7 +270,7 @@ export function createBilling({
    * queueing then fails.
    */
   async function reserve(accountId, req, recipe = {}) {
-    const plan = await planFor(req);
+    const plan = await effectivePlan(req, record(accountId));
     if (Number(recipe.durationSec) > longTrackSec && !plan.longTracks) {
       const name = plan.upgradeTo?.name ?? 'a higher Alpha plan';
       throw new ProtocolError(
@@ -252,8 +278,8 @@ export function createBilling({
         { status: 402, code: 'long_tracks_need_pro' },
       );
     }
-    const entry = record(accountId);
     if (plan.plan === 'pro') return () => {};
+    const entry = record(accountId);
     if (entry.usage.count >= freeTracksPerMonth) {
       throw new ProtocolError(
         `Free accounts make ${freeTracksPerMonth} tracks a month, and this month's are used. Upgrade your Alpha plan for unlimited tracks.`,
@@ -272,9 +298,10 @@ export function createBilling({
   }
 
   async function summary(accountId, req) {
-    const plan = await planFor(req);
     const entry = record(accountId);
+    const plan = await effectivePlan(req, entry);
     const pro = plan.plan === 'pro';
+    const legacy = plan.source === 'legacy-stripe';
     return {
       billingEnabled: true,
       plan: plan.plan,
@@ -285,9 +312,10 @@ export function createBilling({
       freeTracksPerMonth,
       usedThisMonth: entry.usage.count,
       remaining: pro ? null : Math.max(0, freeTracksPerMonth - entry.usage.count),
-      // Renewal and cancellation are Alpha's to show now.
-      renewsAt: null,
-      cancelAtPeriodEnd: false,
+      // Renewal and cancellation are Alpha's to show, except for an old
+      // bridge subscription, which still renews (or ends) through Stripe.
+      renewsAt: legacy ? new Date(entry.subscription.currentPeriodEnd * 1000).toISOString() : null,
+      cancelAtPeriodEnd: legacy ? Boolean(entry.subscription.cancelAtPeriodEnd) : false,
       canManage: pro,
       upgradeTo: plan.upgradeTo,
       upgradeUrl: upgradeTarget,
@@ -393,14 +421,19 @@ export function createBilling({
     // Neither touches Stripe, so neither can grant a plan from here.
     if (req.method === 'POST' && pathname === '/music/billing/checkout') {
       requireJson(req);
-      account(req, res);
-      const plan = await planFor(req);
-      if (plan.plan === 'pro') return send(res, 409, { error: 'already_subscribed', message: 'Your Alpha plan already has unlimited tracks.' });
+      const plan = await effectivePlan(req, record(account(req, res)));
+      if (plan.plan === 'pro') return send(res, 409, { error: 'already_subscribed', message: 'Your plan already has unlimited tracks.' });
       return send(res, 200, { url: upgradeTarget, upgradeTo: plan.upgradeTo, source: 'alpha' });
     }
     if (req.method === 'POST' && pathname === '/music/billing/portal') {
       requireJson(req);
-      account(req, res);
+      const entry = record(account(req, res));
+      // An old bridge subscriber manages (and can cancel) what they pay for
+      // where they pay for it. Everyone else manages their plan in Alpha.
+      if (legacyStripe && entry.customerId && legacyPaid(entry, now())) {
+        const session = await stripe('POST', '/v1/billing_portal/sessions', { customer: entry.customerId, return_url: `${site}/` });
+        return send(res, 200, { url: session.url, source: 'legacy-stripe' });
+      }
       return send(res, 200, { url: upgradeTarget, source: 'alpha' });
     }
     return send(res, 404, { error: 'not_found' });

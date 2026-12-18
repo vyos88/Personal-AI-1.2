@@ -52,12 +52,28 @@ Restart the bridge. It should print
 ## The old Stripe plan (legacy)
 
 Don't configure a Stripe key in the bridge for new setups: payment goes
-through Alpha's checkout. If `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` and
-`STRIPE_WEBHOOK_SECRET` are already set, they can stay: the webhook keeps
-recording subscriptions into `billing/music-accounts.json` so anyone who paid
-the bridge directly can be found and moved to an Alpha plan, but that record
-no longer grants anything. Cancel the bridge's Stripe product once those
-subscribers have moved.
+through Alpha. Nobody can buy the bridge's Stripe plan any more.
+
+**Nobody who already pays drops to free on deploy.** A browser account whose
+bridge Stripe subscription is `active`, `trialing` or `past_due`, with a paid
+period that has not ended, stays *pro* (`planSource: "legacy-stripe"`) until
+that period ends, whatever Alpha says. Keep `STRIPE_SECRET_KEY`,
+`STRIPE_PRICE_ID` and `STRIPE_WEBHOOK_SECRET` set while any such subscriber
+remains: the webhook keeps their record current (a cancellation or a renewal
+arrives as before), and **Manage subscription** still opens Stripe's Billing
+Portal for them so they can cancel. If the settings are removed, each keeps
+pro only until the period already paid for ends.
+
+To see who they are (read-only; changes nothing, calls nobody):
+
+```
+node scripts/music-legacy-subscribers.mjs billing/music-accounts.json
+```
+
+Moving them is the owner's call, made in the Stripe Dashboard: set each
+subscription to cancel at period end and point them at an Alpha plan, or
+refund. Once none is left, remove the Stripe settings and archive the
+bridge's Stripe product.
 
 ## Checking it end to end
 
