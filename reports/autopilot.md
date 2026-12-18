@@ -1,9 +1,21 @@
-﻿# laptop41 autopilot 20261218-030845
+﻿# laptop41 autopilot 20261218-031345
 
 Host: DESKTOP-41HPLCN   Alpha: C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software
 
 checkout c1aa43562 did NOT update (self-update exit 1): node.exe : self-update: working copy has uncommitted changes /     + FullyQualifiedErrorId : NativeCommandError; local changes:  M scripts/laptop41-doctor.ps1,  M test/laptop41-doctor.test.js, ?? scripts/alpha_song_cover_file.mjs, ?? scripts/alpha_song_cover_jobs.py, ?? scripts/alpha_song_cover_preview.mjs, ?? scripts/alpha_song_cover_preview.py, ?? scripts/alpha_song_cover_render.py, ?? scripts/run-worker1-gpu.ps1, ?? scripts/song-cover-preview-input.png, ?? scripts/song-cover-preview-output/, ?? scripts/worker1-gpu-demand.mjs, ?? scripts/worker1-gpu-demand.mjs.before-cover-preview, ?? scripts/worker1-gpu-demand.mjs.before-song-cover-colours, ?? scripts/worker1-small-output/, ?? scripts/worker1-small-render.py
 queue: 112 action(s) on control/laptop41, all of them already run
+
+## auto-home-wifi-20261218-031345  home-wifi (standing)  ->  0 (none)   (2026-12-18T03:13:59, 2s)
+```
+on 'Starlink V'; standby: Alpha serves from the primary, so the backend here stays off
+```
+
+## auto-data-sync-task-20261218-031345  data-sync (task 'Alpha Data Copy', run at 2026-12-18T03:10:41)  ->  0 (in step)   (2026-12-18T03:14:02, 0s)
+```
+DATA SYNC DESKTOP-41HPLCN 2026-12-18 03:10 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
+  nothing received
+  SENT 2341 file(s), 41.9 MB written since 2026-12-18T02:59:59Z, to alpha-serv-01
+```
 
 ## auto-deck-audit-20261218-030845  deck-audit (Alpha)  ->  0 (21 working, 0 empty, 0 broken)   (2026-12-18T03:08:57, 0s)
 ```
@@ -249,20 +261,5 @@ WORKING terminal: answers with data (logs 48)
 WORKING hubs (deck evidence): answers with data (assistant_loop.latest.recommendations 3, devices.connected_names 4, devices.disconnected_names 0, devices.statements 4)
 WORKING music playlist: answers with data (songs 96)  [songs-mp3: 87 of 87 songs have their MP3; made 0 now, 0 failed, 0 waiting]
 WORKING crowpanel: answers with data (touch.bus.addresses 2, touch.firmware_diagnostics 4)
-```
-
-## auto-data-sync-task-20261218-020345  data-sync (task 'Alpha Data Copy', run at 2026-12-18T02:00:41)  ->  0 (in step)   (2026-12-18T02:04:02, 0s)
-```
-DATA SYNC DESKTOP-41HPLCN 2026-12-18 02:00 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
-  nothing received
-  SENT 28 file(s), 26.7 MB written since 2026-12-18T01:50:43Z, to alpha-serv-01
-  PART of a backlog: 2318 file(s), 99.3 MB still to send, from 2026-12-18T01:56:12Z; the next pass carries on
-```
-
-## auto-data-sync-task-20261218-015345  data-sync (task 'Alpha Data Copy', run at 2026-12-18T01:50:41)  ->  0 (in step)   (2026-12-18T01:54:01, 0s)
-```
-DATA SYNC DESKTOP-41HPLCN 2026-12-18 01:50 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
-  nothing received
-  SENT 2325 file(s), 31.0 MB written since 2026-12-18T01:40:08Z, to alpha-serv-01
 ```
 
