@@ -1,9 +1,9 @@
 ﻿{
-    "at":  "2026-12-19T01:34:01.1857328+00:00",
+    "at":  "2026-12-19T01:39:41.8615603+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
                   "verdict":  "STANDBY BUT SERVING",
-                  "detail":  "Alpha serves from alpha-serv-01: alpha-ai.uk 200; running HERE too: backend, site (two Alphas: queue alpha-standdown again, or alpha-standup to serve here)",
+                  "detail":  "Alpha serves from alpha-serv-01: alpha-ai.uk 200; running HERE too: backend (two Alphas: queue alpha-standdown again, or alpha-standup to serve here)",
                   "checked_by":  "this pass"
               },
     "role":  {
@@ -12,11 +12,11 @@
              },
     "data":  {
                  "state":  "OWED",
-                 "detail":  "sent 940 file(s) to alpha-serv-01 at 2026-12-19T01:30:44Z (3 min ago) (109 MB still to send)"
+                 "detail":  "sent 940 file(s) to alpha-serv-01 at 2026-12-19T01:30:44Z (8 min ago) (109 MB still to send)"
              },
     "selfheal":  {
                      "state":  "OFF (standby)",
-                     "age_min":  1341,
+                     "age_min":  1347,
                      "repairs":  0,
                      "restarted":  "",
                      "snapshot":  "",
@@ -30,7 +30,7 @@
                                    "CrowPanel: display (LAN reads)",
                                    "all UI decks: site (https://127.0.0.1:4173)"
                                ],
-                  "checked_at":  "2026-12-19T01:24:15.043673+00:00"
+                  "checked_at":  "2026-12-19T01:39:20.720248+00:00"
               },
     "sync":  "IN SYNC: this machine runs 36f6791 of claude/frie...(30)"
 }
