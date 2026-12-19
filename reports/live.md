@@ -1,13 +1,13 @@
-﻿# Alpha is STANDBY BUT SERVING - DESKTOP-41HPLCN, 2026-12-19 23:25 +00:00
+﻿# Alpha is STANDBY BUT SERVING - DESKTOP-41HPLCN, 2026-12-19 23:29 +00:00
 
 Written every autopilot pass (5 minutes), whether or not anything changed.
 
 | Check | State | Detail |
 |---|---|---|
 | Alpha (backend, site, alpha-ai.uk) | STANDBY BUT SERVING | Alpha serves from alpha-serv-01: alpha-ai.uk 200; running HERE too: backend, site (two Alphas: queue alpha-standdown again, or alpha-standup to serve here) (checked by this pass) |
-| Role | STANDBY | alpha-serv-01 serves Alpha; automatic cover is NOT RUNNING (last pass 9 min ago) |
-| Data copy | ON | sent 2565 file(s) to alpha-serv-01 at 2026-12-19T23:10:47Z (14 min ago) |
+| Role | STANDBY | alpha-serv-01 serves Alpha; automatic cover is NOT RUNNING (last pass 14 min ago) |
+| Data copy | ON | sent 2565 file(s) to alpha-serv-01 at 2026-12-19T23:10:47Z (19 min ago) |
 | Repair agent (self-heal) | OFF (standby) | off on purpose: another machine serves Alpha |
-| Decks | 3 live, 2 stale, 1 static, 1 no feed | not live: network, hardware, atlas: devices (/devices/network/topology); CrowPanel: display (LAN reads) (checked 2026-12-19T23:20:07.375034+00:00 (5 min ago)) |
+| Decks | 3 live, 2 stale, 1 static, 1 no feed | not live: network, hardware, atlas: devices (/devices/network/topology); CrowPanel: display (LAN reads) (checked 2026-12-19T23:20:07.375034+00:00 (9 min ago)) |
 | Live sync | IN SYNC | IN SYNC: this machine runs 36f6791 of claude/frie...(30) |
 
