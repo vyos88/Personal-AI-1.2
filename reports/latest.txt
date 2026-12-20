@@ -1,33 +1,30 @@
-laptop41-doctor 20261220-162627 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+laptop41-doctor 20261220-164102 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
 
 === 0. Standby: Alpha serves from alpha-serv-01 ===
-  role.json says standby since 2026-12-20T16:25:53.1073645+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
+  role.json says standby since 2026-12-20T16:36:04.0688337+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
   ok: https://alpha-ai.uk/ answers 200, served from alpha-serv-01
-  ok: no backend here (port 8001 free)
+  PROBLEM: standby, but the backend runs here (pid 3972 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
   ok: no site here (port 4173 free)
   ok: no connector here
-  ok: automatic cover: alpha-serv-01's Alpha did not answer (1 of 3) (2 min ago)
-  PROBLEM: automatic cover cannot see alpha-serv-01's Alpha at http://100.70.101.6:8001/health (it answered nothing) though alpha-ai.uk is served: it would cover in an outage and never hand back. Make alpha-serv-01's backend answer on its tailnet address
+  ok: automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (1 min ago)
 
 === 7. Memory, disk, heaviest processes ===
-  ok: 5.4 of 15.8 GB RAM free
-  ok: C: 118.5 GB free
-  ok: CPU 83% (Alpha holds GPU admission at 90%)
-  Memory Compression            1,315 MB  pid 4872
-  chrome                          704 MB  pid 22244
-  chrome                          510 MB  pid 5772
-  explorer                        410 MB  pid 10384
-  chrome                          400 MB  pid 4540
-  MsMpEng                         338 MB  pid 22752
-  chrome                          224 MB  pid 17932
-  ChatGPT                         214 MB  pid 19972
+  ok: 7 of 15.8 GB RAM free
+  ok: C: 118.4 GB free
+  ok: CPU 2% (Alpha holds GPU admission at 90%)
+  Memory Compression            1,162 MB  pid 4872
+  explorer                        415 MB  pid 10384
+  MsMpEng                         351 MB  pid 22752
+  powershell                      264 MB  pid 3156
+  ChatGPT                         225 MB  pid 19972
+  powershell                      160 MB  pid 14124
+  OneDrive                        154 MB  pid 3904
+  msedge                          151 MB  pid 12724
 
 === SUMMARY ===
-  this pass took 36s
-  - automatic cover cannot see alpha-serv-01's Alpha at http://100.70.101.6:8001/health (it answered nothing) though alpha-ai.uk is served: it would cover in an outage and never hand back. Make alpha-serv-01's backend answer on its tailnet address  (open 1 run(s), since 2026-12-20T16:26:58)
-  + fixed since last run: CPU 100% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow
-  + fixed since last run: standby, but the site runs here (pid 24272 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
-  + fixed since last run: standby, but the backend runs here (pid 24552 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
+  this pass took 10s
+  - standby, but the backend runs here (pid 3972 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 1 run(s), since 2026-12-20T16:41:11)
+  + fixed since last run: automatic cover cannot see alpha-serv-01's Alpha at http://100.70.101.6:8001/health (it answered nothing) though alpha-ai.uk is served: it would cover in an outage and never hand back. Make alpha-serv-01's backend answer on its tailnet address
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
   1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
