@@ -1,5 +1,5 @@
 ﻿{
-    "at":  "2026-12-21T10:44:09.6205157+00:00",
+    "at":  "2026-12-21T10:49:03.7458751+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
                   "verdict":  "STANDBY BUT SERVING",
@@ -12,11 +12,11 @@
              },
     "data":  {
                  "state":  "ON",
-                 "detail":  "sent 2683 file(s) to alpha-serv-01 at 2026-12-21T10:40:44Z (3 min ago)"
+                 "detail":  "sent 2683 file(s) to alpha-serv-01 at 2026-12-21T10:40:44Z (8 min ago)"
              },
     "selfheal":  {
                      "state":  "OFF (standby)",
-                     "age_min":  4771,
+                     "age_min":  4776,
                      "repairs":  0,
                      "restarted":  "",
                      "snapshot":  "",
