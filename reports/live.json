@@ -1,10 +1,10 @@
 ﻿{
-    "at":  "2026-12-21T19:04:01.2647039+00:00",
+    "at":  "2026-12-21T19:09:03.1593532+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
                   "verdict":  "DOWN",
                   "detail":  "backend 200, site 200, alpha-ai.uk 530; not answering: alpha-ai.uk",
-                  "checked_by":  "self-heal, 1 min ago"
+                  "checked_by":  "self-heal, 0 min ago"
               },
     "role":  {
                  "role":  "COVERING",
@@ -12,11 +12,11 @@
              },
     "data":  {
                  "state":  "ON",
-                 "detail":  "sent 1551 file(s) to alpha-serv-01 at 2026-12-21T18:50:45Z (13 min ago)"
+                 "detail":  "sent 1551 file(s) to alpha-serv-01 at 2026-12-21T18:50:45Z (18 min ago)"
              },
     "selfheal":  {
                      "state":  "RUNNING",
-                     "age_min":  1,
+                     "age_min":  0,
                      "repairs":  0,
                      "restarted":  "",
                      "snapshot":  "",
