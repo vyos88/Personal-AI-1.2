@@ -1,36 +1,35 @@
 ﻿{
-    "at":  "2026-12-22T05:54:08.2207790+00:00",
+    "at":  "2026-12-22T05:59:43.2881710+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
-                  "verdict":  "BACKEND UP",
-                  "detail":  "backend 200, site no answer, alpha-ai.uk 502; checked here because self-heal is not running",
-                  "checked_by":  "this pass"
+                  "verdict":  "LIVE",
+                  "detail":  "backend 200, site 200, alpha-ai.uk 200",
+                  "checked_by":  "self-heal, 1 min ago"
               },
     "role":  {
                  "role":  "COVERING",
-                 "detail":  "this machine serves Alpha for alpha-serv-01 since 2026-12-22T05:53:13.984Z; automatic cover: alpha-serv-01\u0027s Alpha has not answered for 3 passes and alpha-ai.uk is down (502): covering (1 min ago)"
+                 "detail":  "this machine serves Alpha for alpha-serv-01 since 2026-12-22T05:53:13.984Z; automatic cover: covering for alpha-serv-01 since 2026-12-22T05:53:13.984Z (0 min ago)"
              },
     "data":  {
                  "state":  "ON",
-                 "detail":  "sent 2822 file(s) to alpha-serv-01 at 2026-12-22T05:50:43Z (3 min ago)"
+                 "detail":  "sent 2822 file(s) to alpha-serv-01 at 2026-12-22T05:50:43Z (9 min ago)"
              },
     "selfheal":  {
-                     "state":  "STOPPED",
-                     "age_min":  61,
+                     "state":  "RUNNING",
+                     "age_min":  1,
                      "repairs":  0,
-                     "restarted":  "started its task again",
+                     "restarted":  "",
                      "snapshot":  "",
                      "unfinished":  "",
                      "why":  ""
                  },
     "decks":  {
-                  "summary":  "2 live, 2 stale, 1 down, 1 static, 1 no feed",
+                  "summary":  "3 live, 2 stale, 1 static, 1 no feed",
                   "not_live":  [
                                    "network, hardware, atlas: devices (/devices/network/topology)",
-                                   "CrowPanel: display (LAN reads)",
-                                   "all UI decks: site (https://127.0.0.1:4173)"
+                                   "CrowPanel: display (LAN reads)"
                                ],
-                  "checked_at":  "2026-12-22T05:43:59.372053+00:00"
+                  "checked_at":  "2026-12-22T05:59:08.403064+00:00"
               },
     "sync":  "IN SYNC: this machine runs 36f6791 of claude/frie...(30)"
 }
