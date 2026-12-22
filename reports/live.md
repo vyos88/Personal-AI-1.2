@@ -1,13 +1,13 @@
-﻿# Alpha is STANDBY BUT SERVING - DESKTOP-41HPLCN, 2026-12-22 20:49 +00:00
+﻿# Alpha is STANDBY BUT SERVING - DESKTOP-41HPLCN, 2026-12-22 20:54 +00:00
 
 Written every autopilot pass (5 minutes), whether or not anything changed.
 
 | Check | State | Detail |
 |---|---|---|
 | Alpha (backend, site, alpha-ai.uk) | STANDBY BUT SERVING | Alpha serves from alpha-serv-01: alpha-ai.uk 200; running HERE too: backend (two Alphas: queue alpha-standdown again, or alpha-standup to serve here) (checked by this pass) |
-| Role | STANDBY | alpha-serv-01 serves Alpha; automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (1 min ago) |
-| Data copy | OWED | sent 47 file(s) to alpha-serv-01 at 2026-12-22T20:30:44Z (18 min ago) (33 MB still to send) |
+| Role | STANDBY | alpha-serv-01 serves Alpha; automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (0 min ago) |
+| Data copy | OWED | sent 47 file(s) to alpha-serv-01 at 2026-12-22T20:30:44Z (23 min ago) (33 MB still to send) |
 | Repair agent (self-heal) | OFF (standby) | off on purpose: another machine serves Alpha |
-| Decks | 1 down, 1 static, 1 no feed | not live: all decks: backend (/health) (checked 2026-12-22T20:39:44.160555+00:00 (9 min ago)) |
+| Decks | 1 down, 1 static, 1 no feed | not live: all decks: backend (/health) (checked 2026-12-22T20:39:44.160555+00:00 (14 min ago)) |
 | Live sync | IN SYNC | IN SYNC: this machine runs 36f6791 of claude/frie...(30) |
 
