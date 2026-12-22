@@ -1,35 +1,8 @@
 {
-    "at":  "2026-12-21T19:13:11.6263465+00:00",
+    "at":  "2026-12-22T05:56:36.5637303+00:00",
     "host":  "DESKTOP-41HPLCN",
     "usb":  [
-                {
-                    "port":  "COM4",
-                    "vidPid":  "-",
-                    "instance":  "7\u002611CDB3A\u00261\u0026000000000000_00000001",
-                    "deviceId":  "BTHENUM\\{00001101-0000-1000-8000-00805F9B34FB}_LOCALMFG\u00260000\\7\u002611CDB3A\u00261\u0026000000000000_00000001",
-                    "name":  "Standard Serial over Bluetooth link (COM4)"
-                },
-                {
-                    "port":  "COM9",
-                    "vidPid":  "-",
-                    "instance":  "7\u002611CDB3A\u00261\u0026000000000000_00000005",
-                    "deviceId":  "BTHENUM\\{00001101-0000-1000-8000-00805F9B34FB}_LOCALMFG\u00260000\\7\u002611CDB3A\u00261\u0026000000000000_00000005",
-                    "name":  "Standard Serial over Bluetooth link (COM9)"
-                },
-                {
-                    "port":  "COM6",
-                    "vidPid":  "-",
-                    "instance":  "7\u002611CDB3A\u00261\u0026E08CFE6204D6_C00000000",
-                    "deviceId":  "BTHENUM\\{00001101-0000-1000-8000-00805F9B34FB}_LOCALMFG\u0026005D\\7\u002611CDB3A\u00261\u0026E08CFE6204D6_C00000000",
-                    "name":  "Standard Serial over Bluetooth link (COM6)"
-                },
-                {
-                    "port":  "COM5",
-                    "vidPid":  "-",
-                    "instance":  "7\u002611CDB3A\u00261\u0026A4F00F67F7A6_C00000000",
-                    "deviceId":  "BTHENUM\\{00001101-0000-1000-8000-00805F9B34FB}_LOCALMFG\u0026005D\\7\u002611CDB3A\u00261\u0026A4F00F67F7A6_C00000000",
-                    "name":  "Standard Serial over Bluetooth link (COM5)"
-                }
+
             ],
     "self":  [
                  {
@@ -41,18 +14,13 @@
     "lan":  [
                 {
                     "ip":  "172.29.128.187",
-                    "mac":  "00:15:5d:05:48:ff",
+                    "mac":  "00:15:5d:05:48:5e",
                     "state":  "Stale"
                 },
                 {
                     "ip":  "192.168.2.1",
                     "mac":  "74:24:9f:59:99:d6",
-                    "state":  "Reachable"
-                },
-                {
-                    "ip":  "192.168.2.157",
-                    "mac":  "64:d8:1b:e8:89:14",
-                    "state":  "Stale"
+                    "state":  "Probe"
                 }
             ]
 }
