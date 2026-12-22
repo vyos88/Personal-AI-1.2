@@ -1,24 +1,24 @@
 ﻿{
-    "at":  "2026-12-22T05:49:05.9206551+00:00",
+    "at":  "2026-12-22T05:54:08.2207790+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
-                  "verdict":  "STANDBY BUT SERVING",
-                  "detail":  "Alpha serves from alpha-serv-01: alpha-ai.uk 200; running HERE too: backend, site (two Alphas: queue alpha-standdown again, or alpha-standup to serve here)",
+                  "verdict":  "BACKEND UP",
+                  "detail":  "backend 200, site no answer, alpha-ai.uk 502; checked here because self-heal is not running",
                   "checked_by":  "this pass"
               },
     "role":  {
-                 "role":  "STANDBY",
-                 "detail":  "alpha-serv-01 serves Alpha; automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (1 min ago)"
+                 "role":  "COVERING",
+                 "detail":  "this machine serves Alpha for alpha-serv-01 since 2026-12-22T05:53:13.984Z; automatic cover: alpha-serv-01\u0027s Alpha has not answered for 3 passes and alpha-ai.uk is down (502): covering (1 min ago)"
              },
     "data":  {
-                 "state":  "OWED",
-                 "detail":  "sent 32 file(s) to alpha-serv-01 at 2026-12-22T05:40:42Z (8 min ago) (33 MB still to send)"
+                 "state":  "ON",
+                 "detail":  "sent 2822 file(s) to alpha-serv-01 at 2026-12-22T05:50:43Z (3 min ago)"
              },
     "selfheal":  {
-                     "state":  "OFF (standby)",
-                     "age_min":  56,
+                     "state":  "STOPPED",
+                     "age_min":  61,
                      "repairs":  0,
-                     "restarted":  "",
+                     "restarted":  "started its task again",
                      "snapshot":  "",
                      "unfinished":  "",
                      "why":  ""
