@@ -1,22 +1,22 @@
 ﻿{
-    "at":  "2026-12-22T20:34:04.0541596+00:00",
+    "at":  "2026-12-22T20:39:52.2927094+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
-                  "verdict":  "STANDBY BUT SERVING",
-                  "detail":  "Alpha serves from alpha-serv-01: alpha-ai.uk 200; running HERE too: backend (two Alphas: queue alpha-standdown again, or alpha-standup to serve here)",
+                  "verdict":  "STANDBY",
+                  "detail":  "Alpha serves from alpha-serv-01: alpha-ai.uk 200; nothing of Alpha runs here",
                   "checked_by":  "this pass"
               },
     "role":  {
                  "role":  "STANDBY",
-                 "detail":  "alpha-serv-01 serves Alpha; automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (1 min ago)"
+                 "detail":  "alpha-serv-01 serves Alpha; automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (2 min ago)"
              },
     "data":  {
                  "state":  "OWED",
-                 "detail":  "sent 14 file(s) to alpha-serv-01 at 2026-12-22T20:10:45Z (23 min ago) (27 MB still to send)"
+                 "detail":  "sent 47 file(s) to alpha-serv-01 at 2026-12-22T20:30:44Z (9 min ago) (33 MB still to send)"
              },
     "selfheal":  {
                      "state":  "OFF (standby)",
-                     "age_min":  759,
+                     "age_min":  765,
                      "repairs":  0,
                      "restarted":  "",
                      "snapshot":  "",
@@ -24,14 +24,9 @@
                      "why":  ""
                  },
     "decks":  {
-                  "summary":  "4 stale, 1 live, 1 static, 1 no feed",
-                  "not_live":  [
-                                   "alpha, terminal, spatial, embodiment, knowledge, core, reality, automation, apps, android, admin, atlas: deck evidence (/hubs/pulse)",
-                                   "command: deck (/command-center/summary)",
-                                   "network, hardware, atlas: devices (/devices/network/topology)",
-                                   "CrowPanel: display (LAN reads)"
-                               ],
-                  "checked_at":  "2026-12-22T20:24:11.663062+00:00"
+                  "summary":  "1 down, 1 static, 1 no feed",
+                  "not_live":  "all decks: backend (/health)",
+                  "checked_at":  "2026-12-22T20:39:44.160555+00:00"
               },
     "sync":  "IN SYNC: this machine runs 36f6791 of claude/frie...(30)"
 }
