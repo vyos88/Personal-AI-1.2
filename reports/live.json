@@ -1,22 +1,22 @@
 ﻿{
-    "at":  "2026-12-22T07:09:12.5525084+00:00",
+    "at":  "2026-12-22T07:14:49.8305920+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
                   "verdict":  "DOWN",
-                  "detail":  "backend 200, site 200, alpha-ai.uk 530; not answering: alpha-ai.uk",
-                  "checked_by":  "self-heal, 0 min ago"
+                  "detail":  "backend 0, site 200, alpha-ai.uk 530; not answering: backend, alpha-ai.uk",
+                  "checked_by":  "self-heal, 2 min ago"
               },
     "role":  {
                  "role":  "COVERING",
-                 "detail":  "this machine serves Alpha for alpha-serv-01 since 2026-12-22T06:59:13.455Z; automatic cover: covering for alpha-serv-01 since 2026-12-22T06:59:13.455Z (1 min ago)"
+                 "detail":  "this machine serves Alpha for alpha-serv-01 since 2026-12-22T06:59:13.455Z; automatic cover: covering for alpha-serv-01 since 2026-12-22T06:59:13.455Z (0 min ago)"
              },
     "data":  {
-                 "state":  "ON",
-                 "detail":  "sent 2831 file(s) to alpha-serv-01 at 2026-12-22T07:00:43Z (8 min ago)"
+                 "state":  "OWED",
+                 "detail":  "sent 2798 file(s) to alpha-serv-01 at 2026-12-22T07:10:43Z (4 min ago) (89 MB still to send)"
              },
     "selfheal":  {
                      "state":  "RUNNING",
-                     "age_min":  0,
+                     "age_min":  2,
                      "repairs":  0,
                      "restarted":  "",
                      "snapshot":  "",
@@ -29,7 +29,7 @@
                                    "network, hardware, atlas: devices (/devices/network/topology)",
                                    "CrowPanel: display (LAN reads)"
                                ],
-                  "checked_at":  "2026-12-22T06:58:59.444065+00:00"
+                  "checked_at":  "2026-12-22T07:14:33.214835+00:00"
               },
     "sync":  "IN SYNC: this machine runs 36f6791 of claude/frie...(30)"
 }
