@@ -1,5 +1,5 @@
 ﻿{
-    "at":  "2026-12-22T07:49:40.4797153+00:00",
+    "at":  "2026-12-22T07:54:21.7440327+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
                   "verdict":  "LIVE",
@@ -8,11 +8,11 @@
               },
     "role":  {
                  "role":  "COVERING",
-                 "detail":  "this machine serves Alpha for alpha-serv-01 since 2026-12-22T07:30:13.813Z; automatic cover: covering for alpha-serv-01 since 2026-12-22T07:30:13.813Z (0 min ago)"
+                 "detail":  "this machine serves Alpha for alpha-serv-01 since 2026-12-22T07:30:13.813Z; automatic cover: covering for alpha-serv-01 since 2026-12-22T07:30:13.813Z (1 min ago)"
              },
     "data":  {
                  "state":  "ON",
-                 "detail":  "sent 2845 file(s) to alpha-serv-01 at 2026-12-22T07:40:45Z (8 min ago)"
+                 "detail":  "sent 2845 file(s) to alpha-serv-01 at 2026-12-22T07:40:45Z (13 min ago)"
              },
     "selfheal":  {
                      "state":  "RUNNING",
