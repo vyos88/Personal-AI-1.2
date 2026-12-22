@@ -1,5 +1,5 @@
 ﻿{
-    "at":  "2026-12-22T22:53:59.7853593+00:00",
+    "at":  "2026-12-22T22:59:30.0251583+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
                   "verdict":  "DOWN",
@@ -8,11 +8,11 @@
               },
     "role":  {
                  "role":  "COVERING",
-                 "detail":  "this machine serves Alpha for alpha-serv-01 since 2026-12-22T22:37:13.532Z; automatic cover: covering for alpha-serv-01 since 2026-12-22T22:37:13.532Z (1 min ago)"
+                 "detail":  "this machine serves Alpha for alpha-serv-01 since 2026-12-22T22:37:13.532Z; automatic cover: covering for alpha-serv-01 since 2026-12-22T22:37:13.532Z (0 min ago)"
              },
     "data":  {
                  "state":  "OWED",
-                 "detail":  "sent 35 file(s) to alpha-serv-01 at 2026-12-22T22:50:43Z (3 min ago) (115 MB still to send)"
+                 "detail":  "sent 35 file(s) to alpha-serv-01 at 2026-12-22T22:50:43Z (8 min ago) (115 MB still to send)"
              },
     "selfheal":  {
                      "state":  "RUNNING",
@@ -29,7 +29,7 @@
                                    "network, hardware, atlas: devices (/devices/network/topology)",
                                    "CrowPanel: display (LAN reads)"
                                ],
-                  "checked_at":  "2026-12-22T22:44:03.353240+00:00"
+                  "checked_at":  "2026-12-22T22:59:08.829355+00:00"
               },
     "sync":  "IN SYNC: this machine runs 36f6791 of claude/frie...(30)"
 }
