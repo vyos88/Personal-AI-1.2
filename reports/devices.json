@@ -1,8 +1,35 @@
 {
-    "at":  "2026-12-22T07:11:27.9914002+00:00",
+    "at":  "2026-12-22T07:26:35.8673572+00:00",
     "host":  "DESKTOP-41HPLCN",
     "usb":  [
-
+                {
+                    "port":  "COM4",
+                    "vidPid":  "-",
+                    "instance":  "7\u002611CDB3A\u00261\u0026000000000000_00000001",
+                    "deviceId":  "BTHENUM\\{00001101-0000-1000-8000-00805F9B34FB}_LOCALMFG\u00260000\\7\u002611CDB3A\u00261\u0026000000000000_00000001",
+                    "name":  "Standard Serial over Bluetooth link (COM4)"
+                },
+                {
+                    "port":  "COM9",
+                    "vidPid":  "-",
+                    "instance":  "7\u002611CDB3A\u00261\u0026000000000000_00000005",
+                    "deviceId":  "BTHENUM\\{00001101-0000-1000-8000-00805F9B34FB}_LOCALMFG\u00260000\\7\u002611CDB3A\u00261\u0026000000000000_00000005",
+                    "name":  "Standard Serial over Bluetooth link (COM9)"
+                },
+                {
+                    "port":  "COM6",
+                    "vidPid":  "-",
+                    "instance":  "7\u002611CDB3A\u00261\u0026E08CFE6204D6_C00000000",
+                    "deviceId":  "BTHENUM\\{00001101-0000-1000-8000-00805F9B34FB}_LOCALMFG\u0026005D\\7\u002611CDB3A\u00261\u0026E08CFE6204D6_C00000000",
+                    "name":  "Standard Serial over Bluetooth link (COM6)"
+                },
+                {
+                    "port":  "COM5",
+                    "vidPid":  "-",
+                    "instance":  "7\u002611CDB3A\u00261\u0026A4F00F67F7A6_C00000000",
+                    "deviceId":  "BTHENUM\\{00001101-0000-1000-8000-00805F9B34FB}_LOCALMFG\u0026005D\\7\u002611CDB3A\u00261\u0026A4F00F67F7A6_C00000000",
+                    "name":  "Standard Serial over Bluetooth link (COM5)"
+                }
             ],
     "self":  [
                  {
