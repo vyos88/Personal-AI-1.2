@@ -1,8 +1,8 @@
-laptop41-doctor 20261222-225602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+laptop41-doctor 20261222-232602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
 
 === 0. Covering for alpha-serv-01 ===
   role.json says covering since 2026-12-22T22:37:13.532Z: alpha-serv-01's Alpha did not answer, so this machine serves Alpha; it hands back when alpha-serv-01's Alpha answers again
-  ok: automatic cover: covering for alpha-serv-01 since 2026-12-22T22:37:13.532Z (1 min ago)
+  ok: automatic cover: alpha-serv-01's Alpha answers again (1 of 2): handing back soon (1 min ago)
 
 === 0. Where Alpha lives under C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software ===
   top level: agents, alpha-core, alpha-game, android-app, android-worker, backend, beta-core, common, frontend, memory, tools, windows-worker, __pycache__, .dockerignore, __init__.py
@@ -24,7 +24,7 @@ laptop41-doctor 20261222-225602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Dow
   ok: backend ready (phase ready)
   ok: /chat is mounted and asks for a login (HTTP 401)
   Ollama models: qwen2.5-coder:1.5b, llama3.2:3b
-  ok: chat model 'llama3.2:3b' answered in 4.5s (load 0s, 11 tokens/s): OK.
+  ok: chat model 'llama3.2:3b' answered in 4.5s (load 0s, 11.8 tokens/s): OK
   ok: Ollama keeps 'llama3.2:3b' loaded for 24 h after each use
   not logged in, so chat itself was not tried. Add -ChatUser <your Alpha login> to send real messages.
 
@@ -35,21 +35,22 @@ laptop41-doctor 20261222-225602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Dow
   frontend probed at https://127.0.0.1:4173/
   bundle in dist     /assets/index-DIYFzSa6.js
   bundle on :4173   /assets/index-DIYFzSa6.js
-  bundle public      
+  bundle public      /assets/main-CyXLopRw.js
   public headers: Server: cloudflare
   ok: 4173 serves the build in dist
+  PROBLEM: the public site serves /assets/main-CyXLopRw.js, which this machine's 4173 does not: Cloudflare cache or another origin/connector is answering for alpha-ai.uk
 
 === 4. Public alpha-ai.uk and the boot tasks ===
-  PROBLEM: https://alpha-ai.uk/ answers 530
+  ok: https://alpha-ai.uk/ answers 200
   task Alpha            Running  last run 2026-12-22 22:37 result 0x00041301 (still running)
-  task Alpha Backend    Running  last run 2026-12-22 22:37 result 0x00041301 (still running)
-  ok: self-heal runs (task is SYSTEM, not visible here; its log was written 1 min ago)
-  cloudflared service: Running
-  cloudflared processes on this machine: 1
+  task Alpha Backend    Disabled last run 2026-12-22 22:37 result 0x00041306
+  ok: self-heal runs (task is SYSTEM, not visible here; its log was written 2 min ago)
+  cloudflared service: Stopped
+  cloudflared processes on this machine: 0
   last self-heal entries:
-    {"at":"2026-12-22T22:50:54.962Z","probes":{"backend":{"ok":true,"status":200},"frontend":{"ok":true,"status":200},"public":{"ok":false,"status":530,"reason":"cloudflare 1033"},"control":{"ok":true,"status":200},"chat":{"ok":true,"status":200}},"actions":[],"events":[]}
-    {"at":"2026-12-22T22:52:54.941Z","probes":{"backend":{"ok":true,"status":200},"frontend":{"ok":true,"status":200},"public":{"ok":false,"status":530,"reason":"cloudflare 1033"},"control":{"ok":true,"status":200},"chat":{"ok":true,"status":200}},"actions":[],"events":[]}
-    {"at":"2026-12-22T22:54:54.930Z","probes":{"backend":{"ok":true,"status":200},"frontend":{"ok":true,"status":200},"public":{"ok":false,"status":530,"reason":"cloudflare 1033"},"control":{"ok":true,"status":200},"chat":{"ok":true,"status":200}},"actions":[{"component":"public","action":"restart-connector","level":2,"reason":"cloudflare 1033","code":0}],"events":["self-heal: restart-connector public (cloudflare 1033) -> exit 0: cloudflared is Running"]}
+    {"at":"2026-12-22T23:20:55.060Z","probes":{"backend":{"ok":true,"status":200},"frontend":{"ok":true,"status":200},"public":{"ok":true,"status":200},"control":{"ok":true,"status":200},"chat":{"ok":true,"status":200}},"actions":[],"events":[]}
+    {"at":"2026-12-22T23:22:55.047Z","probes":{"backend":{"ok":true,"status":200},"frontend":{"ok":true,"status":200},"public":{"ok":true,"status":200},"control":{"ok":true,"status":200},"chat":{"ok":true,"status":200}},"actions":[],"events":[]}
+    {"at":"2026-12-22T23:24:55.065Z","probes":{"backend":{"ok":true,"status":200},"frontend":{"ok":true,"status":200},"public":{"ok":true,"status":200},"control":{"ok":true,"status":200},"chat":{"ok":true,"status":200}},"actions":[],"events":[]}
 
 === 5. alpha-tunnel coordinator (http://100.70.101.6:8787) ===
   ok: healthz: {"ok":true,"protocolVersion":1,"version":"1.7.0"}
@@ -65,7 +66,6 @@ laptop41-doctor 20261222-225602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Dow
 
 === 5b. Music Creator ===
   ok: music bridge answers on 127.0.0.1:8790
-  ok: the site routes /music to the bridge (port 4173)
   PROBLEM: no machine offers alpha.music: a queued track waits forever
 
 === 5c. Image creator ===
@@ -98,23 +98,21 @@ laptop41-doctor 20261222-225602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Dow
   lan  192.168.2.157   64:d8:1b:e8:89:14  Stale
   the tunnel's panel firmware (firmware/crowpanel) is live only if its agents:read key in the keys list above was used in the last few seconds
   --- Alpha's deck feed (/panel/crowpanel/public-state)
-  ok: Alpha's deck feed is live (assistant heartbeat 59s old)
-  backend listens on: ::1, 100.69.243.25, 127.0.0.1, 192.168.2.151
-  ok: the panel's way in answers: http://192.168.2.151:8001/health 200 (Wi-Fi)
-  PROBLEM: no device on the home network has called the backend in the last couple of minutes: the deck panel is not reaching this machine
+  PROBLEM: Alpha's deck feed answered 000
+  nothing listens on port 8001 (section 1)
 
 === 7. Memory, disk, heaviest processes ===
-  ok: 4.2 of 15.8 GB RAM free
-  ok: C: 119.1 GB free
-  ok: CPU 7% (Alpha holds GPU admission at 90%)
+  ok: 4.3 of 15.8 GB RAM free
+  ok: C: 117.6 GB free
+  ok: CPU 14% (Alpha holds GPU admission at 90%)
   llama-server                  1,932 MB  pid 15632
-  Memory Compression            1,122 MB  pid 4872
-  MsMpEng                         427 MB  pid 22752
-  explorer                        426 MB  pid 10384
-  codex                           286 MB  pid 23132
-  claude                          284 MB  pid 6872
-  powershell                      273 MB  pid 3156
-  ChatGPT                         219 MB  pid 10108
+  Memory Compression              866 MB  pid 4872
+  explorer                        434 MB  pid 10384
+  MsMpEng                         423 MB  pid 22752
+  claude                          408 MB  pid 6872
+  ChatGPT                         309 MB  pid 24544
+  codex                           290 MB  pid 23132
+  claude                          270 MB  pid 9644
 
 === 8. Image generation ===
   IMAGE_GEN_URL = http://127.0.0.1:7861/sdapi/v1/txt2img  (from .env.local)
@@ -122,22 +120,23 @@ laptop41-doctor 20261222-225602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Dow
   PROBLEM: image backend on http://127.0.0.1:7861 answers 503 to /sdapi/v1/sd-models: still loading, or broken (chat images fail)
 
 === SUMMARY ===
-  this pass took 24s
-  - no device on the home network has called the backend in the last couple of minutes: the deck panel is not reaching this machine  (open 2 run(s), since 2026-12-22T22:42:17)
-  - the build is older than the source: the site shows the old Alpha until dist is rebuilt; 1 newer file(s) under src\ are tests, which a build does not ship  (open 2 run(s), since 2026-12-22T22:42:17)
-  - https://alpha-ai.uk/ answers 530  (open 2 run(s), since 2026-12-22T22:42:17)
-  - no machine offers alpha.music: a queued track waits forever  (open 1 run(s), since 2026-12-22T22:56:26)
-  - image backend on http://127.0.0.1:7861 answers 503 to /sdapi/v1/sd-models: still loading, or broken (chat images fail)  (open 1 run(s), since 2026-12-22T22:56:26)
-  - no machine offers alpha.image: the image bridge has nowhere to send work  (open 1 run(s), since 2026-12-22T22:56:26)
-  + fixed since last run: no coordinator answering at http://100.70.101.6:8787
+  this pass took 52s
+  - NEEDS A PERSON - the build is older than the source: the site shows the old Alpha until dist is rebuilt; 1 newer file(s) under src\ are tests, which a build does not ship  (open 4 run(s), since 2026-12-22T22:42:17)
+  - image backend on http://127.0.0.1:7861 answers 503 to /sdapi/v1/sd-models: still loading, or broken (chat images fail)  (open 3 run(s), since 2026-12-22T22:56:26)
+  - no machine offers alpha.music: a queued track waits forever  (open 3 run(s), since 2026-12-22T22:56:26)
+  - no machine offers alpha.image: the image bridge has nowhere to send work  (open 3 run(s), since 2026-12-22T22:56:26)
+  - Alpha's deck feed answered 000  (open 1 run(s), since 2026-12-22T23:26:54)
+  - the public site serves /assets/main-CyXLopRw.js, which this machine's 4173 does not: Cloudflare cache or another origin/connector is answering for alpha-ai.uk  (open 1 run(s), since 2026-12-22T23:26:54)
+  + fixed since last run: https://alpha-ai.uk/ answers 530
+  + fixed since last run: no device on the home network has called the backend in the last couple of minutes: the deck panel is not reaching this machine
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
-  1. [open 2 runs] The deck panel is not reaching this machine. Over USB serial send STATUS (it reports wifi_ssid, wifi_set and alpha_base, no secrets), then re-provision: WIFI "<ssid>" <passphrase>, then ALPHA http://<address from section 6>:8001. Hardware Hub > CrowPanel Alpha Deck > "Connect this panel to Wi-Fi" does the same.
-  2. [open 2 runs] Build and serve the frontend: repair-alpha-host.ps1 does it with rollback; by hand it is npm ci; npm run build in the frontend folder, then Start-ScheduledTask Alpha.
-  3. [open 2 runs] An endpoint is down: compare section 1 (backend) and section 4 (public); if only public fails and the origin is fine, the connector is the fault.
-  4. [new] Make music on each laptop: queue {"do":"enable-music"} on its autopilot (installs MusicGen, enables alpha-music, restarts the agent).
-  5. [new] Start Stable Diffusion WebUI with --api (COMMANDLINE_ARGS in webui-user.bat) and wait for "Model loaded"; section 8 then shows the API answering 200.
-  6. [new] Make images on each laptop: queue {"do":"enable-image"} (Worker1) and {"do":"enable-image","installComfy":true} (Host).
+  1. [open 4 runs NEEDS A PERSON] Build and serve the frontend: repair-alpha-host.ps1 does it with rollback; by hand it is npm ci; npm run build in the frontend folder, then Start-ScheduledTask Alpha.
+  2. [open 3 runs] Start Stable Diffusion WebUI with --api (COMMANDLINE_ARGS in webui-user.bat) and wait for "Model loaded"; section 8 then shows the API answering 200.
+  3. [open 3 runs] Make music on each laptop: queue {"do":"enable-music"} on its autopilot (installs MusicGen, enables alpha-music, restarts the agent).
+  4. [open 3 runs] Make images on each laptop: queue {"do":"enable-image"} (Worker1) and {"do":"enable-image","installComfy":true} (Host).
+  5. [new] An endpoint is down: compare section 1 (backend) and section 4 (public); if only public fails and the origin is fine, the connector is the fault.
+  6. [new] alpha-ai.uk is not served by this machine: if section 3 shows cf-cache-status HIT, purge the Cloudflare cache; otherwise stop the other cloudflared connector for this tunnel (a standby laptop started with --cloudflared).
   7. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
   8. [hardening] Set the cloudflared service to Automatic start so the public hostname survives a reboot.
   9. [hardening] Ask Alpha (chat) for a recap of the doctor posts weekly, and read the self-heal log (alpha-ops\logs\selfheal.jsonl) for repairs that repeat.
