@@ -1,31 +1,30 @@
-laptop41-doctor 20261223-015602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+laptop41-doctor 20261223-021102 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
 
 === 0. Standby: Alpha serves from alpha-serv-01 ===
-  role.json says standby since 2026-12-23T01:54:20.1875601+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
+  role.json says standby since 2026-12-23T02:05:19.2654893+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
   ok: https://alpha-ai.uk/ answers 200, served from alpha-serv-01
-  PROBLEM: standby, but the backend runs here (pid 4036 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
+  PROBLEM: standby, but the backend runs here (pid 13504 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
   ok: no site here (port 4173 free)
   ok: no connector here
-  ok: automatic cover: alpha-serv-01's Alpha did not answer (1 of 3) (1 min ago)
-  PROBLEM: automatic cover cannot see alpha-serv-01's Alpha at http://100.70.101.6:8001/health (it answered nothing) though alpha-ai.uk is served: it would cover in an outage and never hand back. Make alpha-serv-01's backend answer on its tailnet address
+  ok: automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (1 min ago)
 
 === 7. Memory, disk, heaviest processes ===
   ok: 5.3 of 15.8 GB RAM free
   ok: C: 118.5 GB free
-  ok: CPU 20% (Alpha holds GPU admission at 90%)
-  python                          712 MB  pid 4036
-  Memory Compression              690 MB  pid 4872
-  MsMpEng                         483 MB  pid 22752
-  explorer                        467 MB  pid 10384
+  ok: CPU 44% (Alpha holds GPU admission at 90%)
+  Memory Compression              897 MB  pid 4872
+  MsMpEng                         484 MB  pid 22752
+  explorer                        464 MB  pid 10384
   claude                          393 MB  pid 14904
   ChatGPT                         315 MB  pid 24544
-  claude                          303 MB  pid 18956
-  codex                           294 MB  pid 23132
+  claude                          301 MB  pid 18956
+  codex                           295 MB  pid 23132
+  python                          285 MB  pid 13504
 
 === SUMMARY ===
-  this pass took 9s
-  - NEEDS A PERSON - standby, but the backend runs here (pid 4036 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 4 run(s), since 2026-12-23T01:11:13)
-  - automatic cover cannot see alpha-serv-01's Alpha at http://100.70.101.6:8001/health (it answered nothing) though alpha-ai.uk is served: it would cover in an outage and never hand back. Make alpha-serv-01's backend answer on its tailnet address  (open 1 run(s), since 2026-12-23T01:56:10)
+  this pass took 10s
+  - NEEDS A PERSON - standby, but the backend runs here (pid 13504 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 5 run(s), since 2026-12-23T01:11:13)
+  + fixed since last run: automatic cover cannot see alpha-serv-01's Alpha at http://100.70.101.6:8001/health (it answered nothing) though alpha-ai.uk is served: it would cover in an outage and never hand back. Make alpha-serv-01's backend answer on its tailnet address
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
   1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
