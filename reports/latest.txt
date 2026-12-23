@@ -1,29 +1,30 @@
-laptop41-doctor 20261223-045602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+laptop41-doctor 20261223-051102 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
 
 === 0. Standby: Alpha serves from alpha-serv-01 ===
-  role.json says standby since 2026-12-23T04:50:23.3177723+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
+  role.json says standby since 2026-12-23T05:10:19.9861365+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
   ok: https://alpha-ai.uk/ answers 200, served from alpha-serv-01
-  PROBLEM: standby, but the backend runs here (pid 23108 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
+  ok: no backend here (port 8001 free)
   ok: no site here (port 4173 free)
   ok: no connector here
-  ok: automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (1 min ago)
+  ok: automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas, standing down again (0 min ago)
 
 === 7. Memory, disk, heaviest processes ===
-  ok: 5.6 of 15.8 GB RAM free
+  ok: 6.1 of 15.8 GB RAM free
   ok: C: 118.1 GB free
-  ok: CPU 2% (Alpha holds GPU admission at 90%)
-  Memory Compression              800 MB  pid 4872
-  explorer                        466 MB  pid 10384
-  MsMpEng                         434 MB  pid 22752
-  claude                          402 MB  pid 14904
-  ChatGPT                         324 MB  pid 24544
-  claude                          296 MB  pid 18956
+  ok: CPU 7% (Alpha holds GPU admission at 90%)
+  Memory Compression              648 MB  pid 4872
+  explorer                        469 MB  pid 10384
+  MsMpEng                         430 MB  pid 22752
+  claude                          405 MB  pid 14904
+  ChatGPT                         327 MB  pid 24544
+  claude                          298 MB  pid 18956
   codex                           295 MB  pid 23132
-  python                          288 MB  pid 23108
+  ChatGPT                         254 MB  pid 10108
 
 === SUMMARY ===
-  this pass took 7s
-  - standby, but the backend runs here (pid 23108 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 1 run(s), since 2026-12-23T04:56:08)
+  this pass took 6s
+  ok: no problems found
+  + fixed since last run: standby, but the backend runs here (pid 23108 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
   1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
