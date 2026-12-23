@@ -1,27 +1,27 @@
 ﻿{
-    "at":  "2026-12-23T01:29:01.3878379+00:00",
+    "at":  "2026-12-23T01:34:02.2570215+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
-                  "verdict":  "BACKEND UP",
-                  "detail":  "backend 200, site no answer, alpha-ai.uk 530; checked here because self-heal is not running",
-                  "checked_by":  "this pass"
+                  "verdict":  "LIVE",
+                  "detail":  "backend 200, site 200, alpha-ai.uk 200",
+                  "checked_by":  "self-heal, 1 min ago"
               },
     "role":  {
                  "role":  "COVERING",
-                 "detail":  "this machine serves Alpha for alpha-serv-01 since 2026-12-23T01:28:13.861Z; automatic cover: alpha-serv-01\u0027s Alpha has not answered for 3 passes and alpha-ai.uk is down (530): covering (0 min ago)"
+                 "detail":  "this machine serves Alpha for alpha-serv-01 since 2026-12-23T01:28:13.861Z; automatic cover: alpha-serv-01\u0027s Alpha answers again (1 of 2): handing back soon (1 min ago)"
              },
     "data":  {
                  "state":  "OWED",
-                 "detail":  "sent 1114 file(s) to alpha-serv-01 at 2026-12-23T01:20:43Z (8 min ago) (30 MB still to send)"
+                 "detail":  "sent 2897 file(s) to alpha-serv-01 at 2026-12-23T01:30:44Z (3 min ago) (104 MB still to send)"
              },
     "selfheal":  {
-                     "state":  "STOPPED",
-                     "age_min":  88,
+                     "state":  "RUNNING",
+                     "age_min":  1,
                      "repairs":  0,
-                     "restarted":  "started its task again",
+                     "restarted":  "",
                      "snapshot":  "",
                      "unfinished":  "",
-                     "why":  "a pass has held its lock for 0 min (pid 21816, still running)"
+                     "why":  ""
                  },
     "decks":  {
                   "summary":  "3 live, 2 stale, 1 static, 1 no feed",
