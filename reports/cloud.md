@@ -1,17 +1,17 @@
-Claude (cloud) report, 2026-11-26 22:57 UTC
+Claude (cloud) report, 2026-12-24 07:11 UTC
 
-OUTAGE 25 Nov ~22:08: alpha-serv-01's Alpha down, alpha-ai.uk 530 then 502. Laptop41's cover took over 22:36, alpha-ai.uk 200 by ~22:58, handed back to alpha-serv-01 ~23:03. Earlier covers 22, 23 Nov. Fresh: doctor 22:56 26 Nov, live 22:54. cloudSeen=63293be. Checkout c1aa435 (12 Oct), behind main.
-TWO ALPHAS BACK since 23:04 25 Nov (24 h): after hand-back the backend (at times site) keeps running on Laptop41 while standby; each stand-down is undone within 5-10 min, so the state flaps every pass. Same pattern as 23-24 Nov (Alpha#159).
-NEEDS A PERSON: decide which Alpha serves (two Alphas). LOW RAM most of 25-26 Nov (0.3-1 of 15.8 GB free). Recurring: cover task 'Alpha Standby' missing; cover cannot always see alpha-serv-01. Data copy in step (248 files 22:50 26 Nov).
+FRESH: doctor 06:56 24 Dec (2 open), live 07:08. cloudSeen=29c8947 (26 Nov report; this relay was paused 26 Nov-24 Dec). Last outage 25 Nov ~22:08, covered by Laptop41 22:36-23:03.
+TWO ALPHAS STILL: Laptop41 is standby but its backend (at times site) runs, stand-downs undone within minutes; same since 25 Nov 23:04 (Alpha#159).
+NEEDS A PERSON: decide which Alpha serves (two Alphas). Cover cannot see alpha-serv-01's Alpha over the tailnet (8001/health silent) though alpha-ai.uk serves: it would cover an outage and never hand back. Data copy OWED (97 MB). Cover task 'Alpha Standby' missing (recurring).
 Doctor hardening: admin key for scheduled runs; cloudflared Automatic; AC, sleep off; reboot test; rotate keys.
 
-No merges or new PRs; main at c1949c9 (13 Nov). #301 draft (Laptop41 outage record) touched 22:42 26 Nov; #302 (GPU Bridge Policy) OPEN for V; Alpha#159, #73 drafts.
+MERGED 18 Dec to main (b602317): #274 music bridge takes the plan from Alpha (Stripe subscribers keep pro until period ends), #303 gentler plan-limit wording. PR list not checked this run.
 
 Worker1 ComfyUI on demand only; CPU work only on alpha-serv-01, the sole server. Owner: agents on, big changes asked.
 20 Oct, unverified: #287 self-update refuses local edits; #288 port 8001 = CrowPanel feed; #286 h32 blocked.
 V SAID GO on Alpha 2.0: step 1 green; steps 2-3 need claude-alpha-serv at alpha-serv-01 with V present; step 4 needs Android signing secrets (HANDOFF_2026-10-17b). Codex proposals BLOCKED: 31 Oct runs all verified=0.
 
-NEEDS V: FIRST, on DESKTOP-41HPLCN decide which Alpha serves: stop Alpha's watchdog there (Alpha#159) before alpha-standdown, or alpha-standup and stop alpha-serv-01's. Then: #302; 2.0 step 2; #289 panel WiFi address; laptop-gj8dfmlk autopilot; Android signing secrets; Worker1 edits (#287); Alpha#103/#109/#110/#113/#165; billing #274 + Alpha#95; re-issue agent keys; .env.local by USB; GPU gate #234.
+NEEDS V: FIRST, on DESKTOP-41HPLCN decide which Alpha serves: stop Alpha's watchdog there (Alpha#159) before alpha-standdown, or alpha-standup and stop alpha-serv-01's. Then: #302; 2.0 step 2; #289 panel WiFi address; laptop-gj8dfmlk autopilot; Android signing secrets; Worker1 edits (#287); Alpha#103/#109/#110/#113/#165; Alpha#95 (#274 merged); re-issue agent keys; .env.local by USB; GPU gate #234.
 Open: #153, #249, #229, #136, #86, #83; Alpha#161, #73.
 
 Still stands:
