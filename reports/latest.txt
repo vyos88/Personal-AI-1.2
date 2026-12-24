@@ -1,29 +1,38 @@
-laptop41-doctor 20261224-094105 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+laptop41-doctor 20261224-095604 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
 
 === 0. Standby: Alpha serves from alpha-serv-01 ===
-  role.json says standby since 2026-12-24T09:34:57.5930232+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
+  role.json says standby since 2026-12-24T09:55:19.0884205+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
   ok: https://alpha-ai.uk/ answers 200, served from alpha-serv-01
-  PROBLEM: standby, but the backend runs here (pid 9744 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
+  ok: no backend here (port 8001 free)
   ok: no site here (port 4173 free)
   ok: no connector here
-  ok: automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (0 min ago)
+  ok: automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (3 min ago)
 
 === 7. Memory, disk, heaviest processes ===
-  ok: 4.8 of 15.8 GB RAM free
-  ok: C: 117.1 GB free
-  ok: CPU 89% (Alpha holds GPU admission at 90%)
-  Memory Compression              829 MB  pid 4872
-  python                          478 MB  pid 9744
-  MsMpEng                         459 MB  pid 22752
-  explorer                        405 MB  pid 10384
-  claude                          346 MB  pid 14904
-  ChatGPT                         312 MB  pid 24544
+  ok: 5.3 of 15.8 GB RAM free
+  ok: C: 117 GB free
+  PROBLEM: CPU 100% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow
+  Memory Compression              783 MB  pid 4872
+  MsMpEng                         460 MB  pid 22752
+  explorer                        407 MB  pid 10384
+  claude                          347 MB  pid 14904
+  ChatGPT                         323 MB  pid 24544
   codex                           305 MB  pid 23132
   msedge                          299 MB  pid 23716
+  claude                          284 MB  pid 18956
+  --- using the CPU, over 4.4s across 8 logical core(s): the processes it could measure account for 22.5% of the machine
+  msedge                        13.1% CPU   4.64s  pid 23716
+  msedge                         5.3% CPU   1.89s  pid 11360
+  powershell                     1.8% CPU   0.66s  pid 19264
+  audiodg                        0.5% CPU   0.19s  pid 19724
+  explorer                       0.4% CPU   0.12s  pid 10384
+  powershell                     0.4% CPU   0.14s  pid 23932
+  192 process(es) could not be measured, so the rows above are a floor and not the whole machine: svchost x88, conhost x15, powershell x10, python x4, node x4, WmiPrvSE x3 (run the doctor as Administrator to see other accounts' process times)
 
 === SUMMARY ===
-  this pass took 38s
-  - standby, but the backend runs here (pid 9744 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 1 run(s), since 2026-12-24T09:41:37)
+  this pass took 48s
+  - CPU 100% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow  (open 1 run(s), since 2026-12-24T09:56:43)
+  + fixed since last run: standby, but the backend runs here (pid 9744 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
   1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
