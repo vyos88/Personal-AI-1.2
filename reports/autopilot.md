@@ -1,9 +1,35 @@
-﻿# laptop41 autopilot 20261224-145901
+﻿# laptop41 autopilot 20261224-150347
 
 Host: DESKTOP-41HPLCN   Alpha: C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software
 
 checkout c1aa43562 did NOT update (self-update exit 1): node.exe : self-update: working copy has uncommitted changes /     + FullyQualifiedErrorId : NativeCommandError; local changes:  M scripts/laptop41-doctor.ps1,  M test/laptop41-doctor.test.js, ?? scripts/alpha_song_cover_file.mjs, ?? scripts/alpha_song_cover_jobs.py, ?? scripts/alpha_song_cover_preview.mjs, ?? scripts/alpha_song_cover_preview.py, ?? scripts/alpha_song_cover_render.py, ?? scripts/run-worker1-gpu.ps1, ?? scripts/song-cover-preview-input.png, ?? scripts/song-cover-preview-output/, ?? scripts/worker1-gpu-demand.mjs, ?? scripts/worker1-gpu-demand.mjs.before-cover-preview, ?? scripts/worker1-gpu-demand.mjs.before-song-cover-colours, ?? scripts/worker1-small-output/, ?? scripts/worker1-small-render.py
 queue: 112 action(s) on control/laptop41, all of them already run
+
+## auto-deck-liveness-20261224-150347  deck-liveness (standing)  ->  2 (not every deck is live)   (2026-12-24T15:04:44, 17s)
+```
+DECKS: 3 live, 2 stale, 1 down, 1 static, 1 no feed
+DECK LIVE: deck evidence (/hubs/pulse) -> every hub check passed  [decks: alpha, terminal, spatial, embodiment, knowledge, core, reality, automation, apps, android, admin, atlas]
+    22/22 hub checks ok, report 97 s old, fresh for 150 s
+DECK LIVE: command deck (/command-center/summary) -> manager and resources fresh  [decks: command]
+    manager snapshot 17 s old
+DECK STALE: devices (/devices/network/topology) -> no device has reported within its window (status waiting-for-heartbeat)  [decks: network, hardware, atlas]
+    39 device(s), newest heartbeat 6538849 s old, fresh for 90 s
+DECK LIVE: CrowPanel feed (/panel/crowpanel/state) -> feed live  [decks: CrowPanel]
+    assistant heartbeat 43 s old, live within 420 s
+DECK STALE: CrowPanel display (LAN reads) -> no panel has read the feed since the backend started  [decks: CrowPanel]
+DECK DOWN: site (https://127.0.0.1:4173) -> the site does not answer (no answer)  [decks: all UI decks]
+DECK STATIC: static decks -> no live data by design  [decks: educational, image-creator, video-creator]
+DECK NO FEED: Alpha Lite Deck (COM6) -> USB serial only, no network feed; never opened by this check  [decks: Alpha Lite Deck]
+receipt: C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory\local\deck-liveness\latest.json
+```
+
+## auto-data-sync-task-20261224-150347  data-sync (task 'Alpha Data Copy', run at 2026-12-24T15:00:41)  ->  0 (in step)   (2026-12-24T15:05:15, 0s)
+```
+DATA SYNC DESKTOP-41HPLCN 2026-12-24 14:50 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
+  nothing received
+  SENT 1508 file(s), 89.3 MB written since 2026-12-24T14:40:48Z, to alpha-serv-01
+  PART of a backlog: 12 file(s), 29.2 MB still to send, from 2026-12-24T14:53:03Z; the next pass carries on
+```
 
 ## auto-deck-audit-20261224-145901  deck-audit (Alpha)  ->  0 (21 working, 0 empty, 0 broken)   (2026-12-24T15:00:36, 0s)
 ```
@@ -325,31 +351,5 @@ WORKING crowpanel: answers with data (touch.bus.addresses 2, touch.firmware_diag
 DATA SYNC DESKTOP-41HPLCN 2026-12-24 13:30 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
   nothing received
   SENT 3122 file(s), 49.5 MB written since 2026-12-24T13:16:30Z, to alpha-serv-01
-```
-
-## auto-data-sync-task-20261224-132845  data-sync (task 'Alpha Data Copy', run at 2026-12-24T13:20:41)  ->  0 (in step)   (2026-12-24T13:28:59, 0s)
-```
-DATA SYNC DESKTOP-41HPLCN 2026-12-24 13:20 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
-  nothing received
-  SENT 26 file(s), 97.8 MB written since 2026-12-24T13:10:43Z, to alpha-serv-01
-  PART of a backlog: 3091 file(s), 34.5 MB still to send, from 2026-12-24T13:16:30Z; the next pass carries on
-```
-
-## auto-deck-liveness-20261224-132345  deck-liveness (standing)  ->  2 (not every deck is live)   (2026-12-24T13:24:04, 5s)
-```
-DECKS: 3 live, 2 stale, 1 down, 1 static, 1 no feed
-DECK LIVE: deck evidence (/hubs/pulse) -> every hub check passed  [decks: alpha, terminal, spatial, embodiment, knowledge, core, reality, automation, apps, android, admin, atlas]
-    22/22 hub checks ok, report 107 s old, fresh for 150 s
-DECK LIVE: command deck (/command-center/summary) -> manager and resources fresh  [decks: command]
-    manager snapshot 5 s old
-DECK STALE: devices (/devices/network/topology) -> no device has reported within its window (status waiting-for-heartbeat)  [decks: network, hardware, atlas]
-    39 device(s), newest heartbeat 6532803 s old, fresh for 90 s
-DECK LIVE: CrowPanel feed (/panel/crowpanel/state) -> feed live  [decks: CrowPanel]
-    assistant heartbeat 9 s old, live within 420 s
-DECK STALE: CrowPanel display (LAN reads) -> no panel has read the feed since the backend started  [decks: CrowPanel]
-DECK DOWN: site (https://127.0.0.1:4173) -> the site does not answer (no answer)  [decks: all UI decks]
-DECK STATIC: static decks -> no live data by design  [decks: educational, image-creator, video-creator]
-DECK NO FEED: Alpha Lite Deck (COM6) -> USB serial only, no network feed; never opened by this check  [decks: Alpha Lite Deck]
-receipt: C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory\local\deck-liveness\latest.json
 ```
 
