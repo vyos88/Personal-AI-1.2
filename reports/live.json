@@ -1,22 +1,22 @@
 ﻿{
-    "at":  "2026-12-24T07:29:18.9472722+00:00",
+    "at":  "2026-12-24T07:34:23.6282735+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
-                  "verdict":  "LIVE",
-                  "detail":  "backend 200, site 200, alpha-ai.uk 200",
-                  "checked_by":  "self-heal, 0 min ago"
+                  "verdict":  "STANDBY BUT SERVING",
+                  "detail":  "Alpha serves from alpha-serv-01: alpha-ai.uk no answer; running HERE too: backend, site (two Alphas: queue alpha-standdown again, or alpha-standup to serve here)",
+                  "checked_by":  "this pass"
               },
     "role":  {
-                 "role":  "COVERING",
-                 "detail":  "this machine serves Alpha for alpha-serv-01 since 2026-12-24T07:22:13.776Z; automatic cover: covering for alpha-serv-01 since 2026-12-24T07:22:13.776Z (1 min ago)"
+                 "role":  "STANDBY",
+                 "detail":  "alpha-serv-01 serves Alpha; automatic cover: alpha-serv-01\u0027s Alpha did not answer (2 of 3) (0 min ago)"
              },
     "data":  {
                  "state":  "ON",
-                 "detail":  "sent 3089 file(s) to alpha-serv-01 at 2026-12-24T07:20:43Z (8 min ago)"
+                 "detail":  "sent 3089 file(s) to alpha-serv-01 at 2026-12-24T07:20:43Z (13 min ago)"
              },
     "selfheal":  {
-                     "state":  "RUNNING",
-                     "age_min":  0,
+                     "state":  "OFF (standby)",
+                     "age_min":  3,
                      "repairs":  0,
                      "restarted":  "",
                      "snapshot":  "",
@@ -24,13 +24,13 @@
                      "why":  ""
                  },
     "decks":  {
-                  "summary":  "2 live, 2 stale, 1 down, 1 static, 1 no feed",
+                  "summary":  "3 stale, 2 live, 1 static, 1 no feed",
                   "not_live":  [
+                                   "alpha, terminal, spatial, embodiment, knowledge, core, reality, automation, apps, android, admin, atlas: deck evidence (/hubs/pulse)",
                                    "network, hardware, atlas: devices (/devices/network/topology)",
-                                   "CrowPanel: display (LAN reads)",
-                                   "all UI decks: site (https://127.0.0.1:4173)"
+                                   "CrowPanel: display (LAN reads)"
                                ],
-                  "checked_at":  "2026-12-24T07:19:04.463080+00:00"
+                  "checked_at":  "2026-12-24T07:34:14.073929+00:00"
               },
     "sync":  "IN SYNC: this machine runs 36f6791 of claude/frie...(30)"
 }
