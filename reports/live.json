@@ -1,24 +1,24 @@
 ﻿{
-    "at":  "2026-12-24T06:54:04.1358339+00:00",
+    "at":  "2026-12-24T07:00:12.1707994+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
-                  "verdict":  "STANDBY BUT SERVING",
-                  "detail":  "Alpha serves from alpha-serv-01: alpha-ai.uk 200; running HERE too: backend (two Alphas: queue alpha-standdown again, or alpha-standup to serve here)",
+                  "verdict":  "BACKEND UP",
+                  "detail":  "backend 200, site no answer, alpha-ai.uk 200; checked here because self-heal is not running",
                   "checked_by":  "this pass"
               },
     "role":  {
-                 "role":  "STANDBY",
-                 "detail":  "alpha-serv-01 serves Alpha; automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (1 min ago)"
+                 "role":  "COVERING",
+                 "detail":  "this machine serves Alpha for alpha-serv-01 since 2026-12-24T06:58:13.708Z; automatic cover: covering for alpha-serv-01 since 2026-12-24T06:58:13.708Z (1 min ago)"
              },
     "data":  {
                  "state":  "ON",
-                 "detail":  "sent 3090 file(s) to alpha-serv-01 at 2026-12-24T06:50:48Z (3 min ago)"
+                 "detail":  "sent 3090 file(s) to alpha-serv-01 at 2026-12-24T06:50:48Z (9 min ago)"
              },
     "selfheal":  {
-                     "state":  "OFF (standby)",
-                     "age_min":  1761,
+                     "state":  "STOPPED",
+                     "age_min":  1767,
                      "repairs":  0,
-                     "restarted":  "",
+                     "restarted":  "started its task again",
                      "snapshot":  "",
                      "unfinished":  "",
                      "why":  ""
@@ -29,7 +29,7 @@
                                    "network, hardware, atlas: devices (/devices/network/topology)",
                                    "CrowPanel: display (LAN reads)"
                                ],
-                  "checked_at":  "2026-12-24T06:39:13.909476+00:00"
+                  "checked_at":  "2026-12-24T06:59:31.251631+00:00"
               },
     "sync":  "IN SYNC: this machine runs 36f6791 of claude/frie...(30)"
 }
