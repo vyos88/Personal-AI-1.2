@@ -1,39 +1,38 @@
-laptop41-doctor 20261224-154104 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+laptop41-doctor 20261224-155605 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
 
 === 0. Standby: Alpha serves from alpha-serv-01 ===
-  role.json says standby since 2026-12-24T15:39:01.0529390+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
+  role.json says standby since 2026-12-24T15:50:14.4393469+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
   ok: https://alpha-ai.uk/ answers 200, served from alpha-serv-01
-  backend port 8001 is occupied (pid 9968 python.exe: ), but its listener did not return a successful /health response; not counted as a second Alpha
+  PROBLEM: standby, but the backend runs here (pid 20920 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
   ok: no site here (port 4173 free)
   ok: no connector here
-  ok: automatic cover: alpha-serv-01's Alpha answers (1 min ago)
+  ok: automatic cover: standby, but Alpha serves here while alpha-serv-01 answers: two Alphas (stand-down tried less than 10 min ago) (1 min ago)
 
 === 7. Memory, disk, heaviest processes ===
-  ok: 4.5 of 15.8 GB RAM free
-  ok: C: 121.8 GB free
-  PROBLEM: CPU 100% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow
-  Memory Compression            1,564 MB  pid 4872
-  chrome                          641 MB  pid 4512
-  chrome                          544 MB  pid 6100
-  chrome                          503 MB  pid 20428
-  explorer                        392 MB  pid 10384
-  MsMpEng                         382 MB  pid 22752
-  claude                          309 MB  pid 14904
-  python                          284 MB  pid 9968
-  --- using the CPU, over 7.4s across 8 logical core(s): the processes it could measure account for 24.3% of the machine
-  chrome                         7.8% CPU   4.67s  pid 6100
-  chrome                         7.4% CPU   4.39s  pid 20428
-  powershell                     3.0% CPU   1.77s  pid 24884
-  chrome                         2.4% CPU   1.45s  pid 4512
-  powershell                     0.8% CPU   0.50s  pid 19296
-  python                         0.7% CPU   0.42s  pid 12796
-  178 process(es) could not be measured, so the rows above are a floor and not the whole machine: svchost x89, conhost x11, python x8, powershell x4, node x2, csrss x2 (run the doctor as Administrator to see other accounts' process times)
+  ok: 4.3 of 15.8 GB RAM free
+  ok: C: 121.7 GB free
+  PROBLEM: CPU 97% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow
+  Memory Compression            1,493 MB  pid 4872
+  chrome                          634 MB  pid 4512
+  chrome                          605 MB  pid 20428
+  chrome                          558 MB  pid 6100
+  MsMpEng                         406 MB  pid 22752
+  explorer                        398 MB  pid 10384
+  python                          390 MB  pid 20920
+  claude                          332 MB  pid 14904
+  --- using the CPU, over 4.1s across 8 logical core(s): the processes it could measure account for 30.6% of the machine
+  chrome                        10.0% CPU   3.27s  pid 6100
+  chrome                         8.6% CPU   2.83s  pid 20428
+  OneDrive.Sync.Service          3.1% CPU   1.02s  pid 10320
+  OneDrive                       2.8% CPU   0.92s  pid 3904
+  chrome                         2.2% CPU   0.73s  pid 4512
+  python                         1.4% CPU   0.45s  pid 12796
+  178 process(es) could not be measured, so the rows above are a floor and not the whole machine: svchost x87, conhost x12, python x6, powershell x5, node x2, csrss x2 (run the doctor as Administrator to see other accounts' process times)
 
 === SUMMARY ===
-  this pass took 99s
-  - CPU 100% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow  (open 1 run(s), since 2026-12-24T15:42:37)
-  + fixed since last run: standby, but the site runs here (pid 5184 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
-  + fixed since last run: standby, but the backend runs here (pid 10028 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
+  this pass took 62s
+  - CPU 97% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow  (open 2 run(s), since 2026-12-24T15:42:37)
+  - standby, but the backend runs here (pid 20920 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 1 run(s), since 2026-12-24T15:57:03)
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
   1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
