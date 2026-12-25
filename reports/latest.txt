@@ -1,0 +1,38 @@
+laptop41-doctor 20261225-105601 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+
+=== 0. Standby: Alpha serves from alpha-serv-01 ===
+  role.json says standby since 2026-12-25T10:55:20.2301135+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
+  ok: https://alpha-ai.uk/ answers 200, served from alpha-serv-01
+  backend port 8001 is occupied (pid 12428 python.exe: ), but its listener did not return a successful /health response; not counted as a second Alpha
+  ok: no site here (port 4173 free)
+  ok: no connector here
+  ok: automatic cover: alpha-serv-01's Alpha answers (0 min ago)
+
+=== 7. Memory, disk, heaviest processes ===
+  ok: 6.1 of 15.8 GB RAM free
+  ok: C: 118.1 GB free
+  ok: CPU 7% (Alpha holds GPU admission at 90%)
+  Memory Compression              949 MB  pid 4872
+  MsMpEng                         456 MB  pid 22752
+  explorer                        402 MB  pid 10384
+  claude                          324 MB  pid 19228
+  ChatGPT                         314 MB  pid 24544
+  claude                          277 MB  pid 10324
+  chrome                          251 MB  pid 14432
+  ChatGPT                         251 MB  pid 10108
+
+=== SUMMARY ===
+  this pass took 46s
+  ok: no problems found
+  + fixed since last run: standby, but the site runs here (pid 20400 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
+  + fixed since last run: standby, but the backend runs here (pid 7656 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
+
+=== RECOMMENDATIONS (ranked; re-ranked every run) ===
+  1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
+  2. [hardening] Set the cloudflared service to Automatic start so the public hostname survives a reboot.
+  3. [hardening] Ask Alpha (chat) for a recap of the doctor posts weekly, and read the self-heal log (alpha-ops\logs\selfheal.jsonl) for repairs that repeat.
+  4. [hardening] Keep laptop 41 on AC with sleep off (repair-alpha-host step 5); a sleeping host is an outage that no checker can fix.
+  5. [hardening] Test a reboot once everything is green: every check here should pass again within 5 minutes with nobody logged in.
+  6. [hardening] Rotate the panel and agent keys after the coordinator move: keys issued by the old coordinator are void and should be revoked.
+  7. [hardening] Set Windows Update active hours around when Alpha is used, so a forced restart lands when nobody needs it.
+  8. [hardening] Remove what does not belong on the host once it is green: the ChatGPT app and other heavy tools in section 7 compete with Alpha for the same 16 GB.
