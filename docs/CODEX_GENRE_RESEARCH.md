@@ -22,8 +22,10 @@
 >   copy and the profile fixes as uncommitted files in alpha-serv-01's
 >   checkout. They were gone by December, and the scheduled task failed on a
 >   missing script until someone disabled it. On 2026-12-26 they were rebuilt
->   on the branch `claude/music-genre-research` in alpha-serv-01's own git,
->   with tests. That code is not on GitHub, so the branch is its review copy.
+>   on the branch `claude/music-genre-research` (31c2051b3) in alpha-serv-01's
+>   own git, with tests. At V's word, the branch was merged into the live
+>   `host/msi-vector-16hx` as `4e974e77f`, with 174 music tests passing, and
+>   the scheduled task was re-enabled. That code is not on GitHub.
 > - The text below the line is the prompt itself. The runner appends GENRE,
 >   the current profile and identity, and the previous research.
 
