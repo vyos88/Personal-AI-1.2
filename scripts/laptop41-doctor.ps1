@@ -78,7 +78,9 @@ param(
   [string]$ReadCoverStale,
   # Test seam: judge self-heal from what it left in -OpsDir (log, lock, config
   # error) and print the verdict as JSON. Writes nothing.
-  [switch]$ExplainSelfHeal
+  [switch]$ExplainSelfHeal,
+  # Test seam: print a file as Redact leaves it. See test/laptop41-doctor.test.js.
+  [string]$ReadRedact
 )
 
 # Is the CPU holding Alpha's own GPU admission shut?
@@ -322,6 +324,32 @@ function Get-StandbyPortVerdict([string]$What, [int]$Port, [string]$Owner, [stri
   }
   return [ordered]@{ problem = $true
     note = "standby, and the $What port $Port is held by something that is not Alpha ($Owner): it answered $Code, so nothing of Alpha serves here -- and Alpha could not start here until that process lets the port go. alpha-standdown stops services that are already stopped and alpha-standup would fail to bind: stop that process on the machine" }
+}
+# Never let a credential reach a file that leaves this machine. status/laptop41
+# is on a public repository, so everything pushed there goes through this:
+# the report, doctor-state.json and devices.json alike.
+function Redact($t) {
+  $t = "$t"
+  # Tunnel tokens (alpha_<kind>_<id>.<secret>) and bare keys (alpha_key_<hex>).
+  $t = [regex]::Replace($t, 'alpha_[a-z]+_[A-Za-z0-9]+\.[A-Za-z0-9_\-]+', 'alpha_<redacted>')
+  $t = [regex]::Replace($t, 'alpha_key_[A-Za-z0-9_\-]{16,}', 'alpha_key_<redacted>')
+  $t = [regex]::Replace($t, 'eyJ[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+', '<jwt redacted>')
+  $t = [regex]::Replace($t, '(?i)(bearer\s+)\S+', '$1<redacted>')
+  # Stripe, GitHub, OpenAI-style and AWS keys, and private key blocks.
+  $t = [regex]::Replace($t, '\b(sk|rk|pk)_(live|test)_[A-Za-z0-9]{8,}', '$1_$2_<redacted>')
+  $t = [regex]::Replace($t, '\bwhsec_[A-Za-z0-9]{8,}', 'whsec_<redacted>')
+  $t = [regex]::Replace($t, '\b(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})', '<github token redacted>')
+  $t = [regex]::Replace($t, '\bsk-[A-Za-z0-9_\-]{20,}', 'sk-<redacted>')
+  $t = [regex]::Replace($t, '\bAKIA[0-9A-Z]{16}\b', '<aws key redacted>')
+  $t = [regex]::Replace($t, '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(-----END [A-Z ]*PRIVATE KEY-----|$)', '<private key redacted>')
+  # A password inside a URL: https://user:secret@host.
+  $t = [regex]::Replace($t, '(?i)\b([a-z][a-z0-9+.\-]*://[^\s/:@"'']+):[^\s/@"'']+@', '$1:<redacted>@')
+  # name = value and "name": "value" for names that say they are secret.
+  return [regex]::Replace($t, '(?i)((?<![a-z])(?:password|passwd|pwd|secret|client_secret|api[_-]?key|access[_-]?token|auth[_-]?token|private[_-]?key)["'']?\s*[:=]\s*["'']?)[^\s"'',;}]+', '$1<redacted>')
+}
+if ($PSBoundParameters.ContainsKey('ReadRedact')) {
+  Redact ([IO.File]::ReadAllText($ReadRedact))
+  exit 0
 }
 if ($PSBoundParameters.ContainsKey('ReadCpuPressure')) {
   Read-CpuPressure $ReadCpuPressure 90 ([bool]$ReadCpuStandby) | ConvertTo-Json -Compress
@@ -1427,12 +1455,6 @@ $n = 0
 foreach ($rc in ($recs | Select-Object -First 9)) { $n++; Out1 ("  {0}. {1} {2}" -f $n, $rc.tag, $rc.r) }
 
 # ------------------------------------------------------------ write
-# Never let a credential reach the file: tunnel tokens, JWTs, bearer headers.
-function Redact($t) {
-  $t = [regex]::Replace("$t", 'alpha_[a-z]+_[A-Za-z0-9]+\.[A-Za-z0-9_\-]+', 'alpha_<redacted>')
-  $t = [regex]::Replace($t, 'eyJ[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+', '<jwt redacted>')
-  return [regex]::Replace($t, '(?i)(bearer\s+)\S+', '$1<redacted>')
-}
 $text = Redact ($lines -join "`r`n")
 [IO.File]::WriteAllText($report, $text, (New-Object Text.UTF8Encoding($false)))
 Copy-Item $report (Join-Path $reportDir 'latest.txt') -Force
@@ -1553,10 +1575,15 @@ if ($pushNow) {
   if ($LASTEXITCODE -ne 0) { Write-Host "could not create a git worktree; attach $report instead" -ForegroundColor Yellow }
   else {
     New-Item -ItemType Directory -Force -Path (Join-Path $wt 'reports') | Out-Null
-    Copy-Item $report (Join-Path $wt 'reports\latest.txt') -Force
-    Copy-Item $statePath (Join-Path $wt 'reports\doctor-state.json') -Force
-    $dev = Join-Path $OpsDir 'devices.json'
-    if (Test-Path $dev) { Copy-Item $dev (Join-Path $wt 'reports\devices.json') -Force }
+    # Every file goes through Redact on its way out, not only the report:
+    # doctor-state.json carries problem texts, devices.json device names.
+    $utf8 = New-Object Text.UTF8Encoding($false)
+    $out = @(@($report, 'latest.txt'), @($statePath, 'doctor-state.json'), @((Join-Path $OpsDir 'devices.json'), 'devices.json'))
+    foreach ($o in $out) {
+      if (Test-Path -LiteralPath $o[0]) {
+        [IO.File]::WriteAllText((Join-Path (Join-Path $wt 'reports') $o[1]), (Redact ([IO.File]::ReadAllText($o[0]))), $utf8)
+      }
+    }
     git -C $wt add reports 2>&1 | Plain | Out-Null
     git -C $wt -c user.name=laptop41-doctor -c user.email=doctor@laptop41.invalid commit -q -m "laptop41 doctor ${stamp}: $($open.Count) open" 2>&1 | Plain | Out-Null
     git -C $wt push origin "HEAD:refs/heads/$branch" 2>&1 | Plain | ForEach-Object { Write-Host "  $_" }
