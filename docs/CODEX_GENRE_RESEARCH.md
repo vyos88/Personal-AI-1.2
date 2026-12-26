@@ -26,6 +26,12 @@
 >   own git, with tests. At V's word, the branch was merged into the live
 >   `host/msi-vector-16hx` as `4e974e77f`, with 174 music tests passing, and
 >   the scheduled task was re-enabled. That code is not on GitHub.
+> - **Style intent.** `STYLE_INTENT` in the runner holds one sentence per
+>   band-named style (Madrugada for dark alternative rock, Jeff Mills for
+>   Detroit techno). The first pass had none, and its corpus drifted to the
+>   post-punk revival. Alpha's skills `alpha-music-genre-research` and
+>   `alpha-song-production` (merged on alpha-serv-01 as `fd54d5bd8`)
+>   describe running, reviewing and applying this loop.
 > - The text below the line is the prompt itself. The runner appends GENRE,
 >   the current profile and identity, and the previous research.
 
@@ -96,6 +102,11 @@ and 2021-now where the genre has them. Evidence of success, best first:
   - Also what still charts or gets played now. A defining 1990s record may
     anchor the sound even when it falls outside the window. Say so when you
     include one.
+
+**If `STYLE_INTENT` is given at the end, it decides which sound this genre
+means.** Build the corpus around that sound and its close relatives, even
+when other music sells more under the same genre name. Say in `research.md`
+how each song relates to the intent.
 
 For each song, record the evidence of success with a source. **Never invent a
 chart position, stream count or song.** If you are unsure a song exists or
