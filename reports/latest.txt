@@ -1,4 +1,4 @@
-laptop41-doctor 20261226-004103 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+laptop41-doctor 20261226-232603 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
 
 === 0. Standby: Alpha serves from alpha-serv-01 ===
   role.json says standby since 2026-12-25T21:43:21.2613572+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
@@ -9,22 +9,29 @@ laptop41-doctor 20261226-004103 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Dow
   ok: automatic cover: alpha-serv-01's Alpha answers (0 min ago)
 
 === 7. Memory, disk, heaviest processes ===
-  ok: 5.1 of 15.8 GB RAM free
-  ok: C: 121.9 GB free
-  ok: CPU 32% (Alpha holds GPU admission at 90%)
-  Memory Compression              902 MB  pid 4872
-  chrome                          642 MB  pid 7204
-  explorer                        439 MB  pid 10384
+  ok: 3.4 of 15.8 GB RAM free
+  ok: C: 122.3 GB free
+  PROBLEM: CPU 99% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow
+  chrome                          961 MB  pid 7736
+  Memory Compression              834 MB  pid 4872
+  chrome                          750 MB  pid 7204
+  chrome                          516 MB  pid 9500
+  explorer                        427 MB  pid 10384
   MsMpEng                         389 MB  pid 22752
-  ChatGPT                         323 MB  pid 24544
-  claude                          285 MB  pid 10324
-  python                          253 MB  pid 10956
-  chrome                          251 MB  pid 21888
+  chrome                          323 MB  pid 21888
+  ChatGPT                         317 MB  pid 24544
+  --- using the CPU, over 6.4s across 8 logical core(s): the processes it could measure account for 17.9% of the machine
+  chrome                         7.8% CPU   3.98s  pid 7736
+  chrome                         4.6% CPU   2.38s  pid 9500
+  ChatGPT                        1.3% CPU   0.69s  pid 22808
+  python                         1.0% CPU   0.52s  pid 12796
+  powershell                     0.9% CPU   0.48s  pid 6484
+  chrome                         0.5% CPU   0.23s  pid 21888
+  179 process(es) could not be measured, so the rows above are a floor and not the whole machine: svchost x89, conhost x11, python x6, powershell x4, git x4, csrss x2 (run the doctor as Administrator to see other accounts' process times)
 
 === SUMMARY ===
-  this pass took 16s
-  ok: no problems found
-  + fixed since last run: automatic cover cannot see alpha-serv-01's Alpha at http://100.70.101.6:8001/health (it answered nothing) though alpha-ai.uk is served: it would cover in an outage and never hand back. Make alpha-serv-01's backend answer on its tailnet address
+  this pass took 46s
+  - CPU 99% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow  (open 1 run(s), since 2026-12-26T23:26:44)
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
   1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
