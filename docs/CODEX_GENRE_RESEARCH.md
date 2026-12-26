@@ -1,20 +1,31 @@
 # Codex: genre research for Alpha's Music Creator (one genre per run)
 
 > **How this runs.** This is the prompt V asked for on 2026-10-20.
-> - `C:\Alpha\scripts\run_genre_research.ps1` on alpha-serv-01 feeds it to
->   `codex exec`, one genre per run, from the queue in
->   `C:\Alpha\memory\genre-research\queue.json`.
-> - The scheduled task `Alpha Genre Research` (alpha-serv-01, registered 2026-10-20, first scheduled run about 10:22 local; the first pass, Dark alternative rock, was started by hand at 04:22 UTC) runs it every 6 hours, 1 hour cap, never two at once. A full
->   pass over the 43 genres takes about 11 days, then it starts over, so the
->   research follows the market.
+> - On alpha-serv-01, `scripts/genre_research_loop.py` feeds it to
+>   `codex exec`, one genre per run. The prompt itself is at
+>   `scripts/genre_research/PROMPT.md`. The scheduled task
+>   `Alpha Genre Research` runs it every 6 hours, capped at 1 hour, never two
+>   at once.
+> - It picks V's two genres first (dark alternative rock, Detroit techno),
+>   then whichever genre was researched longest ago. A full pass over the 43+
+>   genres takes about 11 days, then it starts over, so the research follows
+>   the market.
 > - Codex runs read-only, with web search only, and returns one JSON answer.
->   The runner writes it into `C:\Alpha\memory\genre-research\<genre>\`.
->   Codex's Windows sandbox could not start commands in a background run, so
->   it is given everything it needs up front instead. Live
->   profiles change only after review: V listens to a test render, then a
->   reviewed PR applies the proposal.
-> - The text below the line is the prompt itself. The runner appends GENRE
->   and the current profile.
+>   The runner writes it to
+>   `memory\genre-research\<genre>\{research.md, profile.proposed.json, sources.json}`
+>   and validates it. Codex's Windows sandbox could not start commands in a
+>   background run, so it is given everything it needs up front: the current
+>   profile, identity and previous research.
+> - Live profiles change only after review: V listens to a test render, then
+>   a reviewed change applies the proposal.
+> - **History.** The first setup (2026-10-20) left the runner, the prompt
+>   copy and the profile fixes as uncommitted files in alpha-serv-01's
+>   checkout. They were gone by December, and the scheduled task failed on a
+>   missing script until someone disabled it. On 2026-12-26 they were rebuilt
+>   on the branch `claude/music-genre-research` in alpha-serv-01's own git,
+>   with tests. That code is not on GitHub, so the branch is its review copy.
+> - The text below the line is the prompt itself. The runner appends GENRE,
+>   the current profile and identity, and the previous research.
 
 ---
 
