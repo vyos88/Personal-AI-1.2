@@ -108,6 +108,24 @@ test('the scheduled doctor finds scripts\\ beside software\\ and relays both clo
   const third = spawnSync(PWSH, args, { encoding: 'utf8', env });
   assert.equal(third.status, 0, third.stdout + third.stderr);
   assert.equal(readFileSync(posts, 'utf8').trim().split(/\r?\n/).filter((l) => l.startsWith('Post|claude-')).length, 3);
+  const pushedThird = pushes();
+  assert.equal(pushedThird, pushedFirst + 1, 'nothing new and the heartbeat not due: nothing pushed');
+
+  // An hour since the last push and still nothing new: the heartbeat pushes
+  // anyway, so a quiet status/laptop41 means a stopped doctor, not a green
+  // one. It pushes only: Alpha's coordination log hears nothing extra.
+  const statePath = join(ops, 'doctor-state.json');
+  const doctorPosts = () => readFileSync(posts, 'utf8').trim().split(/\r?\n/).filter((l) => l.startsWith('Post|alpha-doctor|')).length;
+  const postedBefore = doctorPosts();
+  const aged = JSON.parse(readFileSync(statePath, 'utf8'));
+  assert.ok(aged.lastPush, 'lastPush is recorded');
+  aged.lastPush = new Date(Date.now() - 61 * 60_000).toISOString().slice(0, 19);
+  writeFileSync(statePath, JSON.stringify(aged));
+  const fourth = spawnSync(PWSH, args, { encoding: 'utf8', env });
+  assert.equal(fourth.status, 0, fourth.stdout + fourth.stderr);
+  assert.equal(pushes(), pushedThird + 1, 'the heartbeat pushed status/laptop41');
+  assert.equal(doctorPosts(), postedBefore, 'the heartbeat posted nothing to Alpha');
+  assert.ok(new Date(JSON.parse(readFileSync(statePath, 'utf8')).lastPush) > new Date(aged.lastPush), 'lastPush moved on');
 });
 
 // Chat is checked without a login: /ready, /chat guarded, Ollama has the
