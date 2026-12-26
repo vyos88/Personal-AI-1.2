@@ -55,6 +55,9 @@ param(
   [switch]$InstallSchedule,
   [switch]$UninstallSchedule,
   [int]$EveryMinutes = 15,
+  # Scheduled runs push status/laptop41 at least this often, green or not, so
+  # a quiet branch always means the doctor stopped rather than "nothing new".
+  [int]$HeartbeatMinutes = 60,
   # A problem open this many consecutive runs is marked NEEDS A PERSON.
   [int]$EscalateAfterRuns = 4,
   # Test seam: judge one CPU reading and print the verdict as JSON, without
@@ -1523,16 +1526,25 @@ if ($Watch) {
   $handoffSeen = Relay-Branch 'status/claude-laptop41' 'reports/handoff.md' 'claude-laptop41' $handoffSeen
 }
 
-$state = @{ lastRun = $now.ToString('s'); lastPost = $(if ($posted) { $now.ToString('s') } elseif ($prev) { $prev.lastPost } else { $null }); cloudSeen = $cloudSeen; handoffSeen = $handoffSeen; relay = $(if ($relayNote) { $relayNote } elseif ($prev) { $prev.relay } else { $null }); open = $open }
-$state | ConvertTo-Json -Depth 5 | Set-Content -Path $statePath -Encoding ASCII
-
 # ------------------------------------------------------------ push
 # One branch, status/laptop41, fast-forwarded each time, so it is one place to
 # read rather than a branch per run. Scheduled runs push when Alpha is told,
 # and when the relay's outcome changes: while all is green nothing else would
 # push, so a cloud session could not see whether its report got through.
+# And at least every -HeartbeatMinutes: a green doctor that pushed only on
+# change went quiet for hours, and from outside that looked exactly like a
+# doctor that had stopped. The heartbeat only pushes; it posts nothing to
+# Alpha, so the coordination log stays as quiet as before.
 $relayChanged = [bool]$relayNote -and ($relayNote -ne $(if ($prev) { [string]$prev.relay } else { '' }))
-if ($Push -or ($Watch -and ($due -or $relayChanged))) {
+$lastPush = if ($prev -and $prev.lastPush) { [datetime]$prev.lastPush } else { [datetime]::MinValue }
+$heartbeat = ($now - $lastPush).TotalMinutes -ge $HeartbeatMinutes
+$pushNow = $Push -or ($Watch -and ($due -or $relayChanged -or $heartbeat))
+
+$state = @{ lastRun = $now.ToString('s'); lastPost = $(if ($posted) { $now.ToString('s') } elseif ($prev) { $prev.lastPost } else { $null }); lastPush = $(if ($pushNow) { $now.ToString('s') } elseif ($prev) { $prev.lastPush } else { $null }); cloudSeen = $cloudSeen; handoffSeen = $handoffSeen; relay = $(if ($relayNote) { $relayNote } elseif ($prev) { $prev.relay } else { $null }); open = $open }
+$state | ConvertTo-Json -Depth 5 | Set-Content -Path $statePath -Encoding ASCII
+
+$pushedOk = $false
+if ($pushNow) {
   $branch = 'status/laptop41'
   $wt = Join-Path $tmpDir "push-$stamp"
   git -C $repo fetch -q origin $branch 2>&1 | Plain | Out-Null
@@ -1548,8 +1560,13 @@ if ($Push -or ($Watch -and ($due -or $relayChanged))) {
     git -C $wt add reports 2>&1 | Plain | Out-Null
     git -C $wt -c user.name=laptop41-doctor -c user.email=doctor@laptop41.invalid commit -q -m "laptop41 doctor ${stamp}: $($open.Count) open" 2>&1 | Plain | Out-Null
     git -C $wt push origin "HEAD:refs/heads/$branch" 2>&1 | Plain | ForEach-Object { Write-Host "  $_" }
-    if ($LASTEXITCODE -eq 0) { Write-Host "pushed to $branch - tell Claude 'doctor pushed'" -ForegroundColor Green }
+    if ($LASTEXITCODE -eq 0) { $pushedOk = $true; Write-Host "pushed to $branch - tell Claude 'doctor pushed'" -ForegroundColor Green }
     else { Write-Host "push failed; attach $report instead" -ForegroundColor Yellow }
     git -C $repo worktree remove --force $wt 2>&1 | Plain | Out-Null
   }
+}
+# Not pushed, so the heartbeat is still owed: the next run tries again.
+if ($pushNow -and -not $pushedOk) {
+  $state.lastPush = $(if ($prev) { $prev.lastPush } else { $null })
+  $state | ConvertTo-Json -Depth 5 | Set-Content -Path $statePath -Encoding ASCII
 }

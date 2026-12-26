@@ -16,6 +16,15 @@ The doctor posts each report once (it remembers the commit ids in
 and retries on the next run if the post failed. `relay` in the same file says
 what the last attempt did, so a cloud session can read it on `status/laptop41`.
 
+`status/laptop41` is pushed when Alpha is told something, when the relay's
+outcome changes, and **at least once an hour even when all is green**
+(`-HeartbeatMinutes`, 60; `lastPush` in `doctor-state.json`). Before
+2026-12-26 a green doctor pushed nothing, so the branch could sit for many
+hours with the doctor running fine. Now **a `status/laptop41` older than about
+75 minutes means the doctor has stopped** (or the machine is off: compare
+`status/laptop41-live`), not that nothing changed. The heartbeat pushes only.
+It posts nothing to Alpha's coordination log.
+
 Alpha's `alpha_coordination_tunnel.ps1` is in `scripts\` beside `software\`.
 Until 2026-10-06 the doctor looked only under `-AlphaRoot` (`software\`), never
 found it, and so posted nothing for two days (`cloudSeen` and `lastPost` stayed
