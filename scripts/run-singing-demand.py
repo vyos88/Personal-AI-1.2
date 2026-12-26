@@ -6,7 +6,7 @@ import time
 
 
 def main():
-    from singing_memory import memory_snapshot, admission_reason
+    from singing_memory import memory_snapshot, admission_reason, release_image_models
     reason = admission_reason(memory_snapshot())
     if reason:
         raise RuntimeError(reason)
@@ -51,6 +51,10 @@ def main():
 
         async def __call__(self, scope, receive, send):
             if scope['type'] == 'http' and scope.get('path') == '/release_task':
+                # Make room before measuring it: ComfyUI's resident checkpoint is
+                # what left a song too little RAM to decode its audio.
+                import asyncio
+                await asyncio.to_thread(release_image_models)
                 reason = admission_reason(memory_snapshot(), loaded=True)
                 if reason:
                     from starlette.responses import JSONResponse

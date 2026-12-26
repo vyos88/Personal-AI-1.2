@@ -36,6 +36,31 @@ def admission_reason(snapshot, *, loaded=False):
     return None
 
 
+
+def release_image_models(timeout=5.0):
+    """Ask this machine's ComfyUI to unload its models before a song. Never raises.
+
+    The Host shares one 4 GB card and 16 GB of RAM between ComfyUI and ACE-Step.
+    A song that passed admission then died while decoding its audio, twice,
+    with ComfyUI's checkpoint still resident (2026-10-20 and 2026-12-26). The
+    alpha.music handler already does this before every track; a ComfyUI that is
+    down or slow holds nothing and costs a song at most `timeout` seconds.
+    ALPHA_SINGING_FREE_GPU=0 turns it off.
+    """
+    if os.environ.get('ALPHA_SINGING_FREE_GPU', '1').strip() == '0':
+        return False
+    import urllib.request
+    base = os.environ.get('ALPHA_COMFYUI_URL', 'http://127.0.0.1:8188').rstrip('/')
+    request = urllib.request.Request(
+        base + '/free', data=json.dumps({'unload_models': True, 'free_memory': True}).encode(),
+        headers={'Content-Type': 'application/json'}, method='POST')
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return 200 <= response.status < 300
+    except Exception:  # noqa: BLE001 - best effort by design
+        return False
+
+
 if __name__ == '__main__':
     snapshot = memory_snapshot()
     print(json.dumps({'memory': snapshot, 'reason': admission_reason(snapshot)}))
