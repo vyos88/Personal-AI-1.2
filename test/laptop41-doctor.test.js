@@ -83,6 +83,10 @@ test('the scheduled doctor finds scripts\\ beside software\\ and relays both clo
   const pushes = () => Number(git(remote, 'rev-list', '--count', 'status/laptop41').trim());
   const pushedFirst = pushes();
   assert.ok(pushedFirst >= 1, 'the first run pushed status/laptop41');
+  // All three files reach the branch through Redact, and still parse.
+  assert.match(git(remote, 'show', 'status/laptop41:reports/latest.txt'), /SUMMARY/);
+  JSON.parse(git(remote, 'show', 'status/laptop41:reports/doctor-state.json'));
+  JSON.parse(git(remote, 'show', 'status/laptop41:reports/devices.json'));
 
   // A new handoff arrives while nothing else changed: the relay alone is
   // reason to push, or the cloud session never sees that it got through.
@@ -970,4 +974,46 @@ test('the standby check probes the backend port and leaves the site alone', { sk
   assert.match(text, /if \(\$v\.problem\) \{ Problem \$v\.note \} else \{ OK \$v\.note \}/);
   // And the old port-only wording is gone from the call site.
   assert.ok(!/if \(\$o\) \{ Problem "standby, but the/.test(text), 'the port alone no longer decides');
+});
+
+// status/laptop41 is on a public repository, so whatever Redact misses is
+// published. Samples are assembled at run time so this file holds no string
+// that a secret scanner would take for a real key.
+test('Redact hides every kind of credential the reports could carry, and keeps the rest', { skip, timeout: 120_000 }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'doctor-redact-'));
+  const r = (n) => 'Q7x'.repeat(n);
+  const secrets = {
+    tunnel: `alpha_${'key'}_${'ab12'.repeat(8)}`,
+    tunnelToken: `alpha_${'agt'}_k123.${r(8)}`,
+    jwt: `${'eyJ'}hbGciOiJIUzI1NiJ9.${'eyJ'}zdWIiOiIxMjM0NTY3ODkwIn0.${r(6)}`,
+    bearer: `Bearer ${r(10)}`,
+    stripe: `${'sk'}_${'live'}_${r(10)}`,
+    webhook: `${'whsec'}_${r(10)}`,
+    github: `${'ghp'}_${r(12)}`,
+    githubPat: `${'github_pat'}_${r(12)}`,
+    openai: `${'sk'}-${r(12)}`,
+    aws: `${'AKIA'}${'ABCDEFGH12345678'}`,
+    pem: `-----BEGIN ${'PRIVATE KEY'}-----\nMIIE${r(10)}\n-----END ${'PRIVATE KEY'}-----`,
+    urlPassword: `https://vyo:${r(4)}@example.invalid/repo.git`,
+    envPassword: `ALPHA_PASSWORD=${r(5)}`,
+    jsonSecret: `"client_secret":  "${r(5)}"`,
+    apiKey: `api_key: ${r(5)}`,
+  };
+  const keep = [
+    'laptop41 doctor 20261226-004103: 0 open',
+    'Live sync IN SYNC: this machine runs 30bf702 of main',
+    'git hash 95f5f0fac83238e0ec19d29401690bd2c1ab6fcf',
+    'C:\\Users\\Vyo\\Downloads\\VyoS-advance-tech-ai\\software',
+    "[Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User')",
+  ];
+  const file = join(dir, 'in.txt');
+  writeFileSync(file, [...Object.values(secrets).map((v, i) => `sample ${i + 1}: ${v}`), ...keep].join('\n'));
+  const p = spawnSync(PWSH, ['-NoProfile', '-File', join(import.meta.dirname, '..', 'scripts', 'laptop41-doctor.ps1'), '-ReadRedact', file], { encoding: 'utf8' });
+  assert.equal(p.status, 0, p.stdout + p.stderr);
+  for (const [kind, value] of Object.entries(secrets)) {
+    // The part that must not survive: the generated secret itself.
+    const secretPart = value.match(/(Q7x){4,}|(ab12){8}|ABCDEFGH12345678/)[0];
+    assert.ok(!p.stdout.includes(secretPart), `${kind} survived: ${secretPart}\n${p.stdout}`);
+  }
+  for (const line of keep) assert.ok(p.stdout.includes(line), `redacted something harmless: ${line}\n${p.stdout}`);
 });
