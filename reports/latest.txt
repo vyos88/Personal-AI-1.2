@@ -1,37 +1,32 @@
-laptop41-doctor 20261227-042605 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+laptop41-doctor 20261227-235602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
 
 === 0. Standby: Alpha serves from alpha-serv-01 ===
   role.json says standby since 2026-12-25T21:43:21.2613572+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
   ok: https://alpha-ai.uk/ answers 200, served from alpha-serv-01
-  ok: no backend here (port 8001 free)
-  ok: no site here (port 4173 free)
-  ok: no connector here
-  ok: automatic cover: alpha-serv-01's Alpha answers (0 min ago)
+  backend port 8001 is occupied (pid 15312 python.exe: ), but its listener did not return a successful /health response; not counted as a second Alpha
+  PROBLEM: standby, but the site runs here (pid 9276 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
+  PROBLEM: standby, but 1 cloudflared process(es) run here: alpha-ai.uk's traffic is split between two machines
+  ok: automatic cover: alpha-serv-01's Alpha answers (1 min ago)
 
 === 7. Memory, disk, heaviest processes ===
-  ok: 5.3 of 15.8 GB RAM free
-  ok: C: 122.2 GB free
-  PROBLEM: CPU 100% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow
-  Memory Compression            1,178 MB  pid 4872
-  chrome                          532 MB  pid 7204
-  MsMpEng                         447 MB  pid 22752
-  explorer                        406 MB  pid 10384
-  ChatGPT                         317 MB  pid 24544
-  chrome                          276 MB  pid 21888
-  claude                          272 MB  pid 10324
-  ChatGPT                         247 MB  pid 10108
-  --- using the CPU, over 4.7s across 8 logical core(s): the processes it could measure account for 12.2% of the machine
-  OneDrive                       5.1% CPU   1.94s  pid 3904
-  python                         1.8% CPU   0.69s  pid 12796
-  OneDrive.Sync.Service          1.7% CPU   0.64s  pid 17388
-  powershell                     1.6% CPU   0.61s  pid 22516
-  codex                          0.3% CPU   0.11s  pid 4512
-  copilotapp                     0.2% CPU   0.06s  pid 4012
-  175 process(es) could not be measured, so the rows above are a floor and not the whole machine: svchost x89, conhost x9, python x6, powershell x4, node x3, csrss x2 (run the doctor as Administrator to see other accounts' process times)
+  ok: 7.7 of 15.8 GB RAM free
+  ok: C: 127.5 GB free
+  ok: CPU 24% (Alpha holds GPU admission at 90%)
+  MsMpEng                       1,023 MB  pid 7388
+  ChatGPT                         325 MB  pid 14764
+  Memory Compression              318 MB  pid 4908
+  ChatGPT                         317 MB  pid 15040
+  explorer                        212 MB  pid 7548
+  copilotapphost                  208 MB  pid 6432
+  msedge                          198 MB  pid 15120
+  powershell                      168 MB  pid 11380
 
 === SUMMARY ===
-  this pass took 78s
-  - CPU 100% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow  (open 1 run(s), since 2026-12-27T04:27:17)
+  this pass took 9s
+  - NEEDS A PERSON - standby, but the site runs here (pid 9276 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 35 run(s), since 2026-12-27T07:26:12)
+  - standby, but 1 cloudflared process(es) run here: alpha-ai.uk's traffic is split between two machines  (open 1 run(s), since 2026-12-27T23:56:10)
+  + fixed since last run: https://alpha-ai.uk/ answers 000 and this machine is standby: nobody serves Alpha. If alpha-serv-01 stays down, queue alpha-standup here
+  + fixed since last run: standby, but the backend runs here (pid 5276 python.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
   1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
