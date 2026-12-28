@@ -61,7 +61,9 @@ let ownerFleet = null;
 if (process.platform === 'win32') {
   try {
     ownerFleet = fleetExecutionPolicy({
-      requestedGpuAgent: env('ALPHA_IMAGE_AGENT', null),
+      // Same default as src/agent/index.js: the bridge is fixed to Worker2RTX
+      // below, and the owner .env does not name it, so null refused every start.
+      requestedGpuAgent: env('ALPHA_IMAGE_AGENT', 'Worker2RTX'),
     });
   } catch (error) {
     console.error(error.message);
