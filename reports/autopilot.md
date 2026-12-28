@@ -1,9 +1,16 @@
-﻿# laptop41 autopilot 20261228-023905
+﻿# laptop41 autopilot 20261228-025347
 
 Host: DESKTOP-41HPLCN   Alpha: C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software
 
 checkout c1aa43562 did NOT update (self-update exit 1): node.exe : self-update: working copy has uncommitted changes /     + FullyQualifiedErrorId : NativeCommandError; local changes:  M scripts/laptop41-doctor.ps1,  M test/laptop41-doctor.test.js, ?? scripts/alpha_song_cover_file.mjs, ?? scripts/alpha_song_cover_jobs.py, ?? scripts/alpha_song_cover_preview.mjs, ?? scripts/alpha_song_cover_preview.py, ?? scripts/alpha_song_cover_render.py, ?? scripts/run-worker1-gpu.ps1, ?? scripts/song-cover-preview-input.png, ?? scripts/song-cover-preview-output/, ?? scripts/worker1-gpu-demand.mjs, ?? scripts/worker1-gpu-demand.mjs.before-cover-preview, ?? scripts/worker1-gpu-demand.mjs.before-song-cover-colours, ?? scripts/worker1-small-output/, ?? scripts/worker1-small-render.py
 queue: 112 action(s) on control/laptop41, all of them already run
+
+## auto-data-sync-task-20261228-025347  data-sync (task 'Alpha Data Copy', run at 2026-12-28T02:50:41)  ->  0 (in step)   (2026-12-28T02:54:35, 0s)
+```
+DATA SYNC DESKTOP-41HPLCN 2026-12-28 02:50 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
+  nothing received
+  not serving here, and nothing unsent from when it did: nothing to send
+```
 
 ## auto-data-sync-task-20261228-023905  data-sync (task 'Alpha Data Copy', run at 2026-12-28T02:40:41)  ->  0 (in step)   (2026-12-28T02:41:05, 0s)
 ```
@@ -146,14 +153,5 @@ DATA SYNC DESKTOP-41HPLCN 2026-12-27 23:50 (memory\ at C:\Users\Vyo\Downloads\Vy
   nothing received
   SENT 3493 file(s), 99.7 MB written since 2026-12-25T21:50:45Z, to alpha-serv-01
   PART of a backlog: 22 file(s), 38.2 MB still to send, from 2026-12-27T23:48:34Z; the next pass carries on
-```
-
-## auto-live-sync-20261227-234853  live-sync (standing)  ->  1 (could not run)   (2026-12-27T23:49:08, 1s)
-```
-STOP: could not fetch claude/frie...(30): git fetch --filter=blob:none https://github.com/vyos88/Alpha failed: fatal: Unable to persist credentials with the 'wincredman' credential store.
-See https://aka.ms/gcm/credstores for more information.
-bash: line 1: /dev/tty: No such device or address
-error: failed to execute prompt script (exit code 1)
-fatal: could not read Username for 'https://github.com': No such file or directory
 ```
 
