@@ -1,4 +1,4 @@
-laptop41-doctor 20261228-062602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+laptop41-doctor 20261228-071102 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
 
 === 0. Standby: Alpha serves from alpha-serv-01 ===
   role.json says standby since 2026-12-25T21:43:21.2613572+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
@@ -6,25 +6,27 @@ laptop41-doctor 20261228-062602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Dow
   backend port 8001 is occupied (pid 15312 python.exe: ), but its listener did not return a successful /health response; not counted as a second Alpha
   PROBLEM: standby, but the site runs here (pid 9276 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
   PROBLEM: standby, but 1 cloudflared process(es) run here: alpha-ai.uk's traffic is split between two machines
-  ok: automatic cover: alpha-serv-01's Alpha answers (0 min ago)
+  ok: automatic cover: alpha-serv-01's Alpha did not answer (1 of 3) (1 min ago)
+  PROBLEM: automatic cover cannot see alpha-serv-01's Alpha at http://100.70.101.6:8001/health (it answered nothing) though alpha-ai.uk is served: it would cover in an outage and never hand back. Make alpha-serv-01's backend answer on its tailnet address
 
 === 7. Memory, disk, heaviest processes ===
   ok: 6.5 of 15.8 GB RAM free
   ok: C: 121.5 GB free
-  ok: CPU 11% (Alpha holds GPU admission at 90%)
-  Memory Compression              856 MB  pid 4908
-  MsMpEng                         508 MB  pid 7388
-  claude                          388 MB  pid 23460
-  claude                          288 MB  pid 9348
-  chrome                          271 MB  pid 21952
-  ChatGPT                         244 MB  pid 15040
-  powershell                      211 MB  pid 11380
-  explorer                        207 MB  pid 7548
+  ok: CPU 12% (Alpha holds GPU admission at 90%)
+  Memory Compression              853 MB  pid 4908
+  MsMpEng                         507 MB  pid 7388
+  claude                          395 MB  pid 23460
+  claude                          293 MB  pid 9348
+  chrome                          261 MB  pid 21952
+  ChatGPT                         241 MB  pid 15040
+  explorer                        208 MB  pid 7548
+  claude                          196 MB  pid 8712
 
 === SUMMARY ===
-  this pass took 16s
-  - NEEDS A PERSON - standby, but the site runs here (pid 9276 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 61 run(s), since 2026-12-27T07:26:12)
-  - NEEDS A PERSON - standby, but 1 cloudflared process(es) run here: alpha-ai.uk's traffic is split between two machines  (open 27 run(s), since 2026-12-27T23:56:10)
+  this pass took 6s
+  - NEEDS A PERSON - standby, but the site runs here (pid 9276 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 64 run(s), since 2026-12-27T07:26:12)
+  - NEEDS A PERSON - standby, but 1 cloudflared process(es) run here: alpha-ai.uk's traffic is split between two machines  (open 30 run(s), since 2026-12-27T23:56:10)
+  - automatic cover cannot see alpha-serv-01's Alpha at http://100.70.101.6:8001/health (it answered nothing) though alpha-ai.uk is served: it would cover in an outage and never hand back. Make alpha-serv-01's backend answer on its tailnet address  (open 1 run(s), since 2026-12-28T07:11:07)
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
   1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
