@@ -20,7 +20,13 @@ export function fleetExecutionPolicy({ path = PATH, platform = process.platform,
       || Array.isArray(data.devices)) throw new Error('Owner fleet execution policy invalid');
   const policies = Object.values(data.devices);
   if (policies.some((p) => !p || !ROLES.has(p.role))) throw new Error('Owner fleet role invalid');
-  const targets = [...new Set(policies.map((p) => p.gpu_agent_name))];
+  // A device with no GPU name (null or absent) is a CPU-only machine and offers
+  // no GPU target, so it is skipped. Since 2026-11-18 the owner policy lists
+  // desktop-41hplcn that way, and treating it as malformed stopped the image
+  // bridge and the tunnel agent at every boot. A name that is present but not
+  // a non-empty string is still refused.
+  const gpuPolicies = policies.filter((p) => p.gpu_agent_name !== null && p.gpu_agent_name !== undefined);
+  const targets = [...new Set(gpuPolicies.map((p) => p.gpu_agent_name))];
   if (targets.some((target) => typeof target !== 'string' || !target.trim())) {
     throw new Error('Owner GPU execution identity is invalid or ambiguous');
   }
@@ -39,7 +45,7 @@ export function fleetExecutionPolicy({ path = PATH, platform = process.platform,
     }
     gpuAgent = requestedGpuAgent;
   }
-  const selected = policies.filter((p) => p.gpu_agent_name === gpuAgent);
+  const selected = gpuPolicies.filter((p) => p.gpu_agent_name === gpuAgent);
   if (!selected.length) throw new Error('Owner GPU target is absent from the protected policy');
   if (selected.some((p) => p.gpu_mode !== 'always-available' || p.idle_seconds !== 0)) {
     throw new Error('Owner GPU target must remain always-available with zero idle timeout');
