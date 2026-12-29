@@ -1,9 +1,16 @@
-﻿# laptop41 autopilot 20261229-071345
+﻿# laptop41 autopilot 20261229-072347
 
 Host: DESKTOP-41HPLCN   Alpha: C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software
 
 checkout c1aa43562 did NOT update (self-update exit 1): node.exe : self-update: working copy has uncommitted changes /     + FullyQualifiedErrorId : NativeCommandError; local changes:  M scripts/laptop41-doctor.ps1,  M test/laptop41-doctor.test.js, ?? scripts/alpha_song_cover_file.mjs, ?? scripts/alpha_song_cover_jobs.py, ?? scripts/alpha_song_cover_preview.mjs, ?? scripts/alpha_song_cover_preview.py, ?? scripts/alpha_song_cover_render.py, ?? scripts/run-worker1-gpu.ps1, ?? scripts/song-cover-preview-input.png, ?? scripts/song-cover-preview-output/, ?? scripts/worker1-gpu-demand.mjs, ?? scripts/worker1-gpu-demand.mjs.before-cover-preview, ?? scripts/worker1-gpu-demand.mjs.before-song-cover-colours, ?? scripts/worker1-small-output/, ?? scripts/worker1-small-render.py
 queue: 112 action(s) on control/laptop41, all of them already run
+
+## auto-data-sync-task-20261229-072347  data-sync (task 'Alpha Data Copy', run at 2026-12-29T07:20:41)  ->  0 (in step)   (2026-12-29T07:24:48, 0s)
+```
+DATA SYNC DESKTOP-41HPLCN 2026-12-29 07:20 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
+  nothing received
+  not serving here, and nothing unsent from when it did: nothing to send
+```
 
 ## auto-data-sync-task-20261229-071345  data-sync (task 'Alpha Data Copy', run at 2026-12-29T07:10:41)  ->  0 (in step)   (2026-12-29T07:14:34, 0s)
 ```
@@ -132,13 +139,6 @@ DECK DOWN: backend (/health) -> nothing listens on 8001  [decks: all decks]
 ## auto-data-sync-task-20261229-042349  data-sync (task 'Alpha Data Copy', run at 2026-12-29T04:20:41)  ->  0 (in step)   (2026-12-29T04:25:07, 0s)
 ```
 DATA SYNC DESKTOP-41HPLCN 2026-12-29 04:20 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
-  nothing received
-  not serving here, and nothing unsent from when it did: nothing to send
-```
-
-## auto-data-sync-task-20261229-041344  data-sync (task 'Alpha Data Copy', run at 2026-12-29T04:10:41)  ->  0 (in step)   (2026-12-29T04:14:09, 0s)
-```
-DATA SYNC DESKTOP-41HPLCN 2026-12-29 04:10 (memory\ at C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\memory)
   nothing received
   not serving here, and nothing unsent from when it did: nothing to send
 ```
