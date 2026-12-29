@@ -1,5 +1,5 @@
 ﻿{
-    "at":  "2026-12-29T00:44:40.3563922+00:00",
+    "at":  "2026-12-29T00:49:28.7872278+00:00",
     "machine":  "DESKTOP-41HPLCN",
     "alpha":  {
                   "verdict":  "STANDBY BUT SERVING",
@@ -8,15 +8,15 @@
               },
     "role":  {
                  "role":  "STANDBY",
-                 "detail":  "alpha-serv-01 serves Alpha; automatic cover: alpha-serv-01\u0027s Alpha answers (1 min ago)"
+                 "detail":  "alpha-serv-01 serves Alpha; automatic cover: alpha-serv-01\u0027s Alpha answers (0 min ago)"
              },
     "data":  {
                  "state":  "OWED",
-                 "detail":  "sent 3493 file(s) to alpha-serv-01 at 2026-12-27T23:50:25Z (1494 min ago) (38 MB still to send)"
+                 "detail":  "sent 3493 file(s) to alpha-serv-01 at 2026-12-27T23:50:25Z (1499 min ago) (38 MB still to send)"
              },
     "selfheal":  {
                      "state":  "OFF (standby)",
-                     "age_min":  6760,
+                     "age_min":  6765,
                      "repairs":  0,
                      "restarted":  "",
                      "snapshot":  "",
