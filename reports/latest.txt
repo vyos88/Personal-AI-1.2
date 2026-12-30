@@ -1,4 +1,4 @@
-laptop41-doctor 20261230-211103 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+laptop41-doctor 20261230-212604 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
 
 === 0. Standby: Alpha serves from alpha-serv-01 ===
   role.json says standby since 2026-12-29T04:18:26.5018242+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
@@ -9,23 +9,31 @@ laptop41-doctor 20261230-211103 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Dow
   ok: automatic cover: alpha-serv-01's Alpha answers (0 min ago)
 
 === 7. Memory, disk, heaviest processes ===
-  ok: 5.9 of 15.8 GB RAM free
-  ok: C: 117.5 GB free
-  ok: CPU 46% (Alpha holds GPU admission at 90%)
-  Memory Compression            1,590 MB  pid 4908
-  chrome                          518 MB  pid 11656
-  MsMpEng                         491 MB  pid 7388
+  ok: 3.1 of 15.8 GB RAM free
+  ok: C: 117.4 GB free
+  PROBLEM: CPU 100% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow
+  llama-server                  2,105 MB  pid 20188
+  Memory Compression            1,622 MB  pid 4908
+  chrome                          594 MB  pid 11656
+  MsMpEng                         493 MB  pid 7388
+  python                          287 MB  pid 24408
   claude                          267 MB  pid 13992
-  powershell                      261 MB  pid 11380
-  chrome                          213 MB  pid 21952
-  claude                          207 MB  pid 17000
-  msedge                          162 MB  pid 15176
+  powershell                      254 MB  pid 11380
+  python                          242 MB  pid 22888
+  --- using the CPU, over 3.2s across 8 logical core(s): the processes it could measure account for 18.4% of the machine
+  python                         5.9% CPU   1.52s  pid 24408
+  chrome                         4.7% CPU   1.20s  pid 11656
+  python                         1.6% CPU   0.41s  pid 16568
+  python                         1.6% CPU   0.41s  pid 24436
+  python                         1.3% CPU   0.33s  pid 22888
+  powershell                     1.2% CPU   0.30s  pid 17248
+  168 process(es) could not be measured, so the rows above are a floor and not the whole machine: svchost x87, conhost x9, python x4, powershell x3, fontdrvhost x2, tailscaled x2 (run the doctor as Administrator to see other accounts' process times)
 
 === SUMMARY ===
-  this pass took 20s
-  - NEEDS A PERSON - standby, but the site runs here (pid 24224 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 312 run(s), since 2026-12-27T07:26:12)
-  - NEEDS A PERSON - standby, but 1 cloudflared process(es) run here: alpha-ai.uk's traffic is split between two machines  (open 278 run(s), since 2026-12-27T23:56:10)
-  + fixed since last run: CPU 94% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow
+  this pass took 33s
+  - NEEDS A PERSON - standby, but the site runs here (pid 24224 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 313 run(s), since 2026-12-27T07:26:12)
+  - NEEDS A PERSON - standby, but 1 cloudflared process(es) run here: alpha-ai.uk's traffic is split between two machines  (open 279 run(s), since 2026-12-27T23:56:10)
+  - CPU 100% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow  (open 1 run(s), since 2026-12-30T21:26:34)
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
   1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
