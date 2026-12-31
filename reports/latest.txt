@@ -1,0 +1,46 @@
+laptop41-doctor 20261231-095603 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+
+=== 0. Standby: Alpha serves from alpha-serv-01 ===
+  role.json says standby since 2026-12-29T04:18:26.5018242+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
+  ok: https://alpha-ai.uk/ answers 200, served from alpha-serv-01
+  ok: no backend here (port 8001 free)
+  PROBLEM: standby, but the site runs here (pid 24224 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
+  PROBLEM: standby, but 1 cloudflared process(es) run here: alpha-ai.uk's traffic is split between two machines
+  ok: automatic cover: alpha-serv-01's Alpha answers (0 min ago)
+
+=== 7. Memory, disk, heaviest processes ===
+  ok: 2.2 of 15.8 GB RAM free
+  ok: C: 117.2 GB free
+  PROBLEM: CPU 93% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow
+  llama-server                  3,486 MB  pid 23252
+  Memory Compression            1,314 MB  pid 4908
+  chrome                          740 MB  pid 11656
+  MsMpEng                         476 MB  pid 7388
+  claude                          246 MB  pid 17000
+  powershell                      245 MB  pid 11380
+  chrome                          241 MB  pid 21952
+  python                          234 MB  pid 24132
+  --- using the CPU, over 2.6s across 8 logical core(s): the processes it could measure account for 12.8% of the machine
+  python                         7.5% CPU   1.58s  pid 24132
+  chrome                         1.6% CPU   0.33s  pid 4548
+  chrome                         1.3% CPU   0.27s  pid 11656
+  powershell                     0.8% CPU   0.17s  pid 16376
+  audiodg                        0.4% CPU   0.08s  pid 20780
+  chrome                         0.3% CPU   0.06s  pid 20924
+  171 process(es) could not be measured, so the rows above are a floor and not the whole machine: svchost x88, conhost x10, powershell x4, python x4, fontdrvhost x2, tailscaled x2 (run the doctor as Administrator to see other accounts' process times)
+
+=== SUMMARY ===
+  this pass took 23s
+  - NEEDS A PERSON - standby, but the site runs here (pid 24224 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 363 run(s), since 2026-12-27T07:26:12)
+  - NEEDS A PERSON - standby, but 1 cloudflared process(es) run here: alpha-ai.uk's traffic is split between two machines  (open 329 run(s), since 2026-12-27T23:56:10)
+  - CPU 93% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow  (open 1 run(s), since 2026-12-31T09:56:23)
+
+=== RECOMMENDATIONS (ranked; re-ranked every run) ===
+  1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
+  2. [hardening] Set the cloudflared service to Automatic start so the public hostname survives a reboot.
+  3. [hardening] Ask Alpha (chat) for a recap of the doctor posts weekly, and read the self-heal log (alpha-ops\logs\selfheal.jsonl) for repairs that repeat.
+  4. [hardening] Keep laptop 41 on AC with sleep off (repair-alpha-host step 5); a sleeping host is an outage that no checker can fix.
+  5. [hardening] Test a reboot once everything is green: every check here should pass again within 5 minutes with nobody logged in.
+  6. [hardening] Rotate the panel and agent keys after the coordinator move: keys issued by the old coordinator are void and should be revoked.
+  7. [hardening] Set Windows Update active hours around when Alpha is used, so a forced restart lands when nobody needs it.
+  8. [hardening] Remove what does not belong on the host once it is green: the ChatGPT app and other heavy tools in section 7 compete with Alpha for the same 16 GB.
