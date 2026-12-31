@@ -1,19 +1,19 @@
 {
     "cloudSeen":  "d0c29c904099afe27b04271845e54e415ddb10b1",
-    "lastRun":  "2026-12-31T18:41:19",
+    "lastRun":  "2026-12-31T19:56:14",
     "handoffSeen":  "932c8eb8a92d3e846c8b3ba8f74c3e2979facae9",
     "open":  {
                  "standby, but # cloudflared process(es) run here: alpha-ai.uk\u0027s traffic is split between two machines":  {
                                                                                                                                    "since":  "2026-12-27T23:56:10",
-                                                                                                                                   "runs":  364,
+                                                                                                                                   "runs":  369,
                                                                                                                                    "text":  "standby, but 1 cloudflared process(es) run here: alpha-ai.uk\u0027s traffic is split between two machines"
                                                                                                                                },
                  "standby, but the site runs here (pid # node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here":  {
                                                                                                                                                      "since":  "2026-12-27T07:26:12",
-                                                                                                                                                     "runs":  398,
+                                                                                                                                                     "runs":  403,
                                                                                                                                                      "text":  "standby, but the site runs here (pid 24224 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here"
                                                                                                                                                  }
              },
-    "lastPost":  "2026-12-31T18:41:19",
+    "lastPost":  "2026-12-31T19:56:14",
     "relay":  "relayed status/cloud d0c29c9"
 }
