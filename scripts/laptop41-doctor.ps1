@@ -86,6 +86,8 @@ function Http($url, [string]$hostHeader = '') {
 }
 function Body($url, [string]$hostHeader = '') {
   $a = @('-s', '--max-time', '10')
+  # Vite preview on this machine may serve HTTPS with its own certificate.
+  if ($url -like 'https://127.0.0.1*') { $a += '-k' }
   if ($hostHeader) { $a += @('-H', "Host: $hostHeader") }
   return ((& curl.exe @a $url 2>$null) -join "`n")
 }
@@ -105,6 +107,15 @@ function Describe($p) {
   if (-not $p) { return 'nothing listening' }
   return "pid $($p.ProcessId) $($p.Name): $($p.CommandLine)"
 }
+# Self-heal writes one line to its log every pass (2 minutes). A log written
+# in the last 10 minutes proves it runs, whether or not this account can see
+# its scheduled task.
+function SelfHealAge {
+  $log = Join-Path $OpsDir 'logs\selfheal.jsonl'
+  if (-not (Test-Path $log)) { return $null }
+  return [int]((Get-Date) - (Get-Item $log).LastWriteTime).TotalMinutes
+}
+function SelfHealFresh { $age = SelfHealAge; return ($null -ne $age -and $age -le 10) }
 function TaskResult($code) {
   $hex = '0x{0:X8}' -f ([int64]$code -band 0xFFFFFFFF)
   switch ($hex) {
@@ -306,17 +317,38 @@ function Run-Checks {
       }
     }
   }
-  $localBundle = BundleOf (Body "http://127.0.0.1:$FrontendPort/" $PublicHost)
+  # The cloudflared ingress on Laptop41 is https://127.0.0.1:4173: Vite preview
+  # serves TLS there, and an http:// probe of it reads as nothing listening.
+  $feUrl = "http://127.0.0.1:$FrontendPort/"
+  if (-not (BundleOf (Body $feUrl)) -and (BundleOf (Body "https://127.0.0.1:$FrontendPort/"))) { $feUrl = "https://127.0.0.1:$FrontendPort/" }
+  Note "frontend probed at $feUrl"
+  $localBundle = BundleOf (Body $feUrl $PublicHost)
   $pubBundle   = BundleOf (Body "https://$PublicHost/")
   Note "bundle in dist     $fileBundle"
   Note "bundle on :$FrontendPort   $localBundle"
   Note "bundle public      $pubBundle"
   $cf = (& curl.exe -sI --max-time 10 "https://$PublicHost/" 2>$null | Select-String -Pattern '^(cf-cache-status|age|cache-control|last-modified|server):' | ForEach-Object { $_.Line.Trim() }) -join '; '
   Note "public headers: $cf"
-  if (-not $localBundle) { $script:frontendStale = $true; Problem "nothing serves Alpha on $FrontendPort" }
+  if (-not $localBundle) {
+    # Empty with the public Host header is not yet "nothing there": Vite answers
+    # 403 "Blocked request" to a host it was not told about. Ask again without
+    # the header and say which of the two it is.
+    $code = (& curl.exe -s -k -o NUL -w '%{http_code}' --max-time 10 $feUrl 2>$null) -join ''
+    $plain = Body $feUrl
+    $blocked = (Body $feUrl $PublicHost) -match 'Blocked request'
+    $script:frontendStale = $true
+    if ($blocked) { Problem "$FrontendPort refuses Host: $PublicHost (Vite 'Blocked request'): add it to preview.allowedHosts in vite.config" }
+    elseif (BundleOf $plain) { Problem "$FrontendPort serves $(BundleOf $plain) on 127.0.0.1 but nothing when asked as $PublicHost" }
+    elseif ($code -and $code -ne '000') { Problem "$FrontendPort answers HTTP $code with no Alpha page" }
+    else { Problem "nothing listens on $FrontendPort (connection refused or timed out)" }
+  }
   elseif ($fileBundle -and $localBundle -ne $fileBundle) { $script:frontendStale = $true; Problem "$FrontendPort serves an older build than dist holds; the server needs a restart" }
   else { OK "$FrontendPort serves the build in dist" }
-  if ($pubBundle -and $pubBundle -ne $localBundle) {
+  if ($pubBundle -and $pubBundle -ne $localBundle -and $fileBundle -and $pubBundle -eq $fileBundle) {
+    # The public build is the one in this machine's dist, so the public site is
+    # this machine; what differs is only which local port the connector uses.
+    OK "public site serves this machine's current dist build ($pubBundle), through an origin other than :$FrontendPort"
+  } elseif ($pubBundle -and $pubBundle -ne $localBundle) {
     Problem "the public site serves $pubBundle, which this machine's $FrontendPort does not: Cloudflare cache or another origin/connector is answering for $PublicHost"
     # Which local server, if any, has that build.
     $listen = @(Get-NetTCPConnection -State Listen -EA SilentlyContinue | Where-Object { $_.LocalAddress -in '127.0.0.1', '0.0.0.0', '::', '::1' } |
@@ -336,6 +368,12 @@ function Run-Checks {
   foreach ($t in 'Alpha', 'Alpha Backend', 'Alpha Self-Heal') {
     $st = Get-ScheduledTask -TaskName $t -EA SilentlyContinue
     if ($st) { $i = $st | Get-ScheduledTaskInfo; Note ("task {0,-16} {1,-8} last run {2:yyyy-MM-dd HH:mm} result {3}" -f $t, $st.State, $i.LastRunTime, (TaskResult $i.LastTaskResult)) }
+    elseif ($t -eq 'Alpha Self-Heal' -and (SelfHealFresh)) {
+      # Registered elevated by repair-alpha-host, the task can be invisible to
+      # the account the scheduled doctor runs as, while its log shows it running
+      # every 2 minutes. That read as "not registered" on every pass (BACKLOG F8).
+      OK "self-heal is running (its log was written $(SelfHealAge) min ago); task $t is not visible to this account"
+    }
     elseif ($t -eq 'Alpha') { Problem "task $t is not registered: nothing serves the frontend after a reboot" }
     else { Problem "task $t is not registered: repair-alpha-host.ps1 has never completed on this machine" }
   }
@@ -347,10 +385,29 @@ function Run-Checks {
   if (Test-Path $sh) { Note 'last self-heal entries:'; Get-Content $sh -Tail 3 | ForEach-Object { Note "  $_" } }
 
   # ------------------------------------------------------------ tunnel
-  Section "5. alpha-tunnel coordinator (port $CoordinatorPort)"
-  $hz = Body "http://127.0.0.1:$CoordinatorPort/healthz"
-  if ($hz) { OK "healthz: $hz" } else { Problem "no coordinator answering on $CoordinatorPort" }
-  Note "port $CoordinatorPort : $(Describe (Owner $CoordinatorPort))"
+  # The coordinator need not run here: since HANDOFF_2026-10-05b_host-move.md
+  # it lives on laptop-gj8dfmlk. Probe the one this checkout dials, the way
+  # run.js resolves it (the environment first, then .env), not loopback only,
+  # which read a deliberate move as an outage on every pass.
+  $coordUrl = "http://127.0.0.1:$CoordinatorPort"
+  if ($env:ALPHA_HOST_URL) { $coordUrl = $env:ALPHA_HOST_URL }
+  else {
+    $envFile = Join-Path $repo '.env'
+    $line = if (Test-Path $envFile) { Select-String -Path $envFile -Pattern '^ALPHA_HOST_URL=(.+)$' | Select-Object -Last 1 }
+    if ($line) { $coordUrl = $line.Matches[0].Groups[1].Value }
+  }
+  $coordUrl = $coordUrl.Trim().Trim('"', "'").TrimEnd('/')
+  $remote = $coordUrl -notmatch '^https?://(127\.0\.0\.1|localhost|\[::1\])(:|/|$)'
+  Section "5. alpha-tunnel coordinator ($coordUrl)"
+  $hz = Body "$coordUrl/healthz"
+  if ($hz) { OK "healthz: $hz" } else { Problem "no coordinator answering at $coordUrl" }
+  if ($remote) {
+    Note 'the coordinator runs on another machine; none should listen here'
+    $here = Owner $CoordinatorPort
+    if ($here) { Problem "port $CoordinatorPort here is held by $(Describe $here): a second coordinator beside $coordUrl splits the fleet" }
+  } else {
+    Note "port $CoordinatorPort : $(Describe (Owner $CoordinatorPort))"
+  }
   if ($hz) {
     foreach ($cmd in 'agents', 'stats', 'keys', 'tasks') { Note "--- $cmd"; Indent (Admin $cmd) }
   }
@@ -374,6 +431,69 @@ function Run-Checks {
   if ($tq -and -not (Test-Path $tq)) { Problem "TEMP points at $env:TEMP, on a drive that is not there (the removed USB?)" }
   Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 8 |
     ForEach-Object { Note ("{0,-28} {1,6:n0} MB  pid {2}" -f $_.ProcessName, ($_.WorkingSet64 / 1MB), $_.Id) }
+
+  # ------------------------------------------------------------ images
+  # Chat image requests go to IMAGE_GEN_URL (an AUTOMATIC1111 /sdapi/v1/txt2img
+  # endpoint). The backend counts any HTTP answer on that port as "reachable",
+  # so another program on the port (a Gradio app such as ACE-Step also
+  # defaults to 7860) turns every image into "image backend failed: HTTP 503".
+  Section '8. Image generation'
+  $imgUrl = ''
+  $imgFrom = ''
+  foreach ($scope in 'Process', 'User', 'Machine') {
+    $v = [Environment]::GetEnvironmentVariable('IMAGE_GEN_URL', $scope)
+    if ($v -and -not $imgUrl) { $imgUrl = $v.Trim(); $imgFrom = "environment ($scope)" }
+  }
+  if (-not $imgUrl) {
+    # .env.local first: the .bak copies beside it carry old values.
+    $envFiles = @((Join-Path $AlphaRoot 'backend\.env.local'), (Join-Path $AlphaRoot '.env.local'), (Join-Path (Split-Path $AlphaRoot -Parent) '.env.local'),
+                  (Join-Path $AlphaRoot 'backend\.env'), (Join-Path $AlphaRoot '.env'), (Join-Path (Split-Path $AlphaRoot -Parent) '.env'))
+    # Select-String stops at the first path that does not exist, so pass only real files.
+    $envFiles = @($envFiles | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
+    foreach ($hit in @(if ($envFiles) { Select-String -LiteralPath $envFiles -Pattern '^\s*IMAGE_GEN_URL\s*=' -EA SilentlyContinue })) {
+      if (-not $imgUrl) { $imgUrl = ($hit.Line -split '=', 2)[1].Trim().Trim('"', "'"); $imgFrom = $hit.Filename }
+    }
+  }
+  $imgPort = 7860
+  $imgBase = 'http://127.0.0.1:7860'
+  if ($imgUrl) {
+    try {
+      $u = [Uri]$imgUrl
+      $imgPort = $u.Port
+      $imgBase = "$($u.Scheme)://$($u.Host):$($u.Port)"
+      Note "IMAGE_GEN_URL = $($u.Scheme)://$($u.Host):$($u.Port)$($u.AbsolutePath)  (from $imgFrom)"
+    } catch { Note "IMAGE_GEN_URL is set but is not a URL (from $imgFrom)" }
+  } else {
+    Note 'IMAGE_GEN_URL is not set in the environment or the backend .env files; probing the default http://127.0.0.1:7860'
+  }
+  $local = $imgBase -match '://(127\.0\.0\.1|localhost)[:/]'
+  $holder = if ($local) { Owner $imgPort } else { $null }
+  if ($local) {
+    $desc = Describe $holder
+    if ($desc.Length -gt 160) { $desc = $desc.Substring(0, 160) + '...' }
+    Note "port $imgPort : $desc"
+  }
+  # Alpha's own scripts\alpha_comfyui_bridge*.py takes A1111-style txt2img on
+  # this port and hands the job to ComfyUI. It has no /sdapi/v1/sd-models, so
+  # probe what it depends on instead: ComfyUI's own API.
+  if ($holder -and "$($holder.CommandLine)" -match 'comfyui_bridge') {
+    $comfy = Http 'http://127.0.0.1:8188/system_stats'
+    if ($comfy -like '2*') { OK "port $imgPort is Alpha's ComfyUI bridge, and ComfyUI answers on 8188 ($comfy)" }
+    else { Problem "image port $imgPort is Alpha's ComfyUI bridge, but ComfyUI does not answer on 8188 ($comfy): chat images fail with HTTP 503" }
+    return
+  }
+  $api = Http "$imgBase/sdapi/v1/sd-models"
+  if ($api -like '2*') {
+    OK "Stable Diffusion API answers on $imgBase ($api)"
+  } elseif ($api -eq '000') {
+    if ($imgUrl) { Problem "image backend not running: nothing answers on $imgBase (chat images fail)" }
+    else { Note 'no image backend running on 7860 (chat images are off until IMAGE_GEN_URL points at one)' }
+  } elseif ($api -eq '404') {
+    $who = if ($holder) { $holder.Name } else { 'another program' }
+    Problem "image port $imgPort is held by $who, not Stable Diffusion's API (/sdapi/v1/sd-models answers 404): chat images fail with HTTP 503"
+  } else {
+    Problem "image backend on $imgBase answers $api to /sdapi/v1/sd-models: still loading, or broken (chat images fail)"
+  }
 }
 
 # ------------------------------------------------------------ schedule
@@ -477,13 +597,17 @@ $rules = @(
   @{ m = 'public site serves';                                                                  r = 'alpha-ai.uk is not served by this machine: if section 3 shows cf-cache-status HIT, purge the Cloudflare cache; otherwise stop the other cloudflared connector for this tunnel (a standby laptop started with --cloudflared).' },
   @{ m = "task Alpha is not registered|'Alpha' task does not mention|Alpha .*0xC000013A";      r = "Re-point the 'Alpha' task at the frontend found in section 0 (repair-alpha-host.ps1 does it and keeps the old task exported)." },
   @{ m = 'changed after the backend started';                                                   r = 'Restart the backend so it runs the code on disk: apply-chat-fix.ps1 -Restart, or stop the python on 8001 and let its task start it.' },
-  @{ m = 'no coordinator answering';                                                            r = 'Start the alpha-tunnel coordinator as a boot task (docs/HOST_SETUP.md); move-coordinator-here.mjs sets it up but leaves nothing running.' },
+  @{ m = 'no coordinator answering';                                                            r = 'Start the alpha-tunnel coordinator on the machine ALPHA_HOST_URL names (laptop-gj8dfmlk since 2026-10-05: its alpha-coordinator task); on this machine only if .env points at loopback.' },
+  @{ m = 'splits the fleet';                                                                    r = 'Stop the coordinator on this machine and keep it stopped (HANDOFF_2026-10-05b_host-move.md, A3): the fleet now dials the Host.' },
   @{ m = 'TEMP points at';                                                                      r = "Point TEMP back at C:: [Environment]::SetEnvironmentVariable('TEMP', `"`$env:LOCALAPPDATA\Temp`", 'User') and the same for TMP, then sign out and in." },
   @{ m = 'RAM free|GB free';                                                                    r = 'Free memory or disk: close the heaviest processes in section 7 that are not Alpha, and clear old dist.prev-* / dist.failed-* folders once a build is known good.' },
+  @{ m = 'ComfyUI does not answer on 8188';                                                       r = "Start ComfyUI (its run_cpu.bat or run_nvidia_gpu.bat, or python main.py --listen 127.0.0.1 --port 8188) and leave it running; Alpha's bridge on 7860 forwards chat images to it. Section 8 then shows ComfyUI answering 200." },
+  @{ m = 'image port .* is held by';                                                            r = "Another program holds the image port (section 8 names it; ACE-Step's Gradio app also defaults to 7860). Start Stable Diffusion WebUI with --api --port 7861 and set IMAGE_GEN_URL=http://127.0.0.1:7861/sdapi/v1/txt2img where the backend reads it, then restart the backend." },
+  @{ m = 'image backend not running|image backend on .* answers';                                r = 'Start Stable Diffusion WebUI with --api (COMMANDLINE_ARGS in webui-user.bat) and wait for "Model loaded"; section 8 then shows the API answering 200.' },
   @{ m = 'not answering|answered 0|answers [45]';                                               r = 'An endpoint is down: compare section 1 (backend) and section 4 (public); if only public fails and the origin is fine, the connector is the fault.' }
 )
 $standing = @(
-  @{ done = { Get-ScheduledTask -TaskName 'Alpha Self-Heal' -EA SilentlyContinue };  r = 'Install the self-heal (repair-alpha-host.ps1): it repairs with streaks, cooldowns and budgets, which a 15-minute checker must not.' },
+  @{ done = { (Get-ScheduledTask -TaskName 'Alpha Self-Heal' -EA SilentlyContinue) -or (SelfHealFresh) };  r = 'Install the self-heal (repair-alpha-host.ps1): it repairs with streaks, cooldowns and budgets, which a 15-minute checker must not.' },
   @{ done = { $env:ALPHA_ADMIN_TOKEN };                                               r = "Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User')." },
   @{ done = { Test-Path (Join-Path $repo '.git') -PathType Container };                r = 'Run this doctor from the real checkout (C:\services\alpha-tunnel; PR #46 is merged), then -InstallSchedule again from there and remove C:\AlphaData\doctor.' },
   @{ done = { (Get-Service cloudflared -EA SilentlyContinue).StartType -eq 'Automatic' }; r = 'Set the cloudflared service to Automatic start so the public hostname survives a reboot.' },
