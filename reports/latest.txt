@@ -1,31 +1,37 @@
-laptop41-doctor 20270101-224103 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+laptop41-doctor 20270101-232603 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
 
 === 0. Standby: Alpha serves from alpha-serv-01 ===
-  role.json says standby since 2026-12-29T04:18:26.5018242+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
+  role.json says standby since 2027-01-01T23:19:09.5465217+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
   ok: https://alpha-ai.uk/ answers 200, served from alpha-serv-01
   ok: no backend here (port 8001 free)
-  PROBLEM: standby, but the site runs here (pid 24224 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
-  PROBLEM: standby, but 1 cloudflared process(es) run here: alpha-ai.uk's traffic is split between two machines
-  ok: automatic cover: alpha-serv-01's Alpha answers (1 min ago)
+  PROBLEM: standby, but the site runs here (pid 20876 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
+  ok: no connector here
+  ok: automatic cover: alpha-serv-01's Alpha answers (0 min ago)
 
 === 7. Memory, disk, heaviest processes ===
-  ok: 5.5 of 15.8 GB RAM free
-  ok: C: 116.6 GB free
-  ok: CPU 41% (Alpha holds GPU admission at 90%)
-  Memory Compression            2,020 MB  pid 4908
-  MsMpEng                         445 MB  pid 7388
-  chrome                          293 MB  pid 10288
-  python                          268 MB  pid 14040
-  python                          247 MB  pid 23160
-  chrome                          224 MB  pid 21952
-  powershell                      209 MB  pid 11380
-  claude                          154 MB  pid 22632
+  ok: 4.9 of 15.8 GB RAM free
+  ok: C: 110.7 GB free
+  ok: CPU 66% (Alpha holds GPU admission at 90%)
+  Memory Compression            2,403 MB  pid 4908
+  chrome                          557 MB  pid 9164
+  chrome                          472 MB  pid 4548
+  MsMpEng                         412 MB  pid 7388
+  chrome                          235 MB  pid 21952
+  chrome                          181 MB  pid 21336
+  powershell                      147 MB  pid 8676
+  powershell                      141 MB  pid 22804
 
 === SUMMARY ===
-  this pass took 14s
-  - NEEDS A PERSON - standby, but the site runs here (pid 24224 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 510 run(s), since 2026-12-27T07:26:12)
-  - NEEDS A PERSON - standby, but 1 cloudflared process(es) run here: alpha-ai.uk's traffic is split between two machines  (open 476 run(s), since 2026-12-27T23:56:10)
-  + fixed since last run: CPU 91% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow
+  this pass took 20s
+  - standby, but the site runs here (pid 20876 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 1 run(s), since 2027-01-01T23:26:20)
+  + fixed since last run: no device on the home network has called the backend in the last couple of minutes: the deck panel is not reaching this machine
+  + fixed since last run: port 8787 here is held by pid 14616 node.exe: : a second coordinator beside http://100.70.101.6:8787 splits the fleet
+  + fixed since last run: no machine offers alpha.image: the image bridge has nowhere to send work
+  + fixed since last run: image backend on http://127.0.0.1:7861 answers 503 to /sdapi/v1/sd-models: still loading, or broken (chat images fail)
+  + fixed since last run: the build is older than the source: the site shows the old Alpha until dist is rebuilt; 1 newer file(s) under src\ are tests, which a build does not ship
+  + fixed since last run: the public site serves /assets/main-DLmVtHus.js, which this machine's 4173 does not: Cloudflare cache or another origin/connector is answering for alpha-ai.uk
+  + fixed since last run: CPU 100% is at or above Alpha's 90% GPU-admission hold: local model calls time out with a 502 and every agent receipt reads evidence-contract
+  + fixed since last run: no machine offers alpha.music: a queued track waits forever
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
   1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
