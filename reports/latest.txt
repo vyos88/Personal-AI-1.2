@@ -1,4 +1,4 @@
-laptop41-doctor 20261231-235602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+laptop41-doctor 20270101-004102 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
 
 === 0. Standby: Alpha serves from alpha-serv-01 ===
   role.json says standby since 2026-12-29T04:18:26.5018242+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
@@ -9,40 +9,31 @@ laptop41-doctor 20261231-235602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Dow
   ok: automatic cover: alpha-serv-01's Alpha answers (1 min ago)
 
 === 7. Memory, disk, heaviest processes ===
-  PROBLEM: only 1.3 of 15.8 GB RAM free
-  ok: C: 115.5 GB free
-  PROBLEM: CPU 96% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow
-  llama-server                  3,597 MB  pid 23432
-  Memory Compression            1,370 MB  pid 4908
-  MsMpEng                       1,225 MB  pid 7388
-  chrome                          517 MB  pid 11656
+  ok: 5 of 15.8 GB RAM free
+  ok: C: 115.6 GB free
+  ok: CPU 66% (Alpha holds GPU admission at 90%)
+  Memory Compression            1,565 MB  pid 4908
+  MsMpEng                         458 MB  pid 7388
+  python                          329 MB  pid 10904
+  python                          306 MB  pid 5468
   chrome                          272 MB  pid 21952
-  claude                          254 MB  pid 4832
-  chrome                          237 MB  pid 4548
-  ChatGPT                         219 MB  pid 15040
-  --- using the CPU, over 2.5s across 8 logical core(s): the processes it could measure account for 1.6% of the machine
-  powershell                     0.7% CPU   0.14s  pid 23776
-  chrome                         0.3% CPU   0.06s  pid 21952
-  chrome                         0.2% CPU   0.03s  pid 14228
-  codex                          0.2% CPU   0.03s  pid 20868
-  claude                         0.1% CPU   0.02s  pid 22632
-  tailscale-ipn                  0.1% CPU   0.02s  pid 14480
-  180 process(es) could not be measured, so the rows above are a floor and not the whole machine: svchost x91, conhost x11, python x4, powershell x3, WmiPrvSE x3, fontdrvhost x2 (run the doctor as Administrator to see other accounts' process times)
+  python                          256 MB  pid 23916
+  powershell                      163 MB  pid 11380
+  claude                          158 MB  pid 22632
 
 === SUMMARY ===
-  this pass took 22s
-  - NEEDS A PERSON - standby, but the site runs here (pid 24224 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 419 run(s), since 2026-12-27T07:26:12)
-  - NEEDS A PERSON - standby, but 1 cloudflared process(es) run here: alpha-ai.uk's traffic is split between two machines  (open 385 run(s), since 2026-12-27T23:56:10)
-  - only 1.3 of 15.8 GB RAM free  (open 1 run(s), since 2026-12-31T23:56:20)
-  - CPU 96% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow  (open 1 run(s), since 2026-12-31T23:56:20)
+  this pass took 12s
+  - NEEDS A PERSON - standby, but the site runs here (pid 24224 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 422 run(s), since 2026-12-27T07:26:12)
+  - NEEDS A PERSON - standby, but 1 cloudflared process(es) run here: alpha-ai.uk's traffic is split between two machines  (open 388 run(s), since 2026-12-27T23:56:10)
+  + fixed since last run: only 0.4 of 15.8 GB RAM free
+  + fixed since last run: CPU 100% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
-  1. [new] Free memory or disk: close the heaviest processes in section 7 that are not Alpha, and clear old dist.prev-* / dist.failed-* folders once a build is known good.
-  2. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
-  3. [hardening] Set the cloudflared service to Automatic start so the public hostname survives a reboot.
-  4. [hardening] Ask Alpha (chat) for a recap of the doctor posts weekly, and read the self-heal log (alpha-ops\logs\selfheal.jsonl) for repairs that repeat.
-  5. [hardening] Keep laptop 41 on AC with sleep off (repair-alpha-host step 5); a sleeping host is an outage that no checker can fix.
-  6. [hardening] Test a reboot once everything is green: every check here should pass again within 5 minutes with nobody logged in.
-  7. [hardening] Rotate the panel and agent keys after the coordinator move: keys issued by the old coordinator are void and should be revoked.
-  8. [hardening] Set Windows Update active hours around when Alpha is used, so a forced restart lands when nobody needs it.
-  9. [hardening] Remove what does not belong on the host once it is green: the ChatGPT app and other heavy tools in section 7 compete with Alpha for the same 16 GB.
+  1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
+  2. [hardening] Set the cloudflared service to Automatic start so the public hostname survives a reboot.
+  3. [hardening] Ask Alpha (chat) for a recap of the doctor posts weekly, and read the self-heal log (alpha-ops\logs\selfheal.jsonl) for repairs that repeat.
+  4. [hardening] Keep laptop 41 on AC with sleep off (repair-alpha-host step 5); a sleeping host is an outage that no checker can fix.
+  5. [hardening] Test a reboot once everything is green: every check here should pass again within 5 minutes with nobody logged in.
+  6. [hardening] Rotate the panel and agent keys after the coordinator move: keys issued by the old coordinator are void and should be revoked.
+  7. [hardening] Set Windows Update active hours around when Alpha is used, so a forced restart lands when nobody needs it.
+  8. [hardening] Remove what does not belong on the host once it is green: the ChatGPT app and other heavy tools in section 7 compete with Alpha for the same 16 GB.
