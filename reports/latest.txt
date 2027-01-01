@@ -1,4 +1,4 @@
-laptop41-doctor 20270101-034102 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+laptop41-doctor 20270101-045602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
 
 === 0. Standby: Alpha serves from alpha-serv-01 ===
   role.json says standby since 2026-12-29T04:18:26.5018242+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
@@ -6,26 +6,25 @@ laptop41-doctor 20270101-034102 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Dow
   ok: no backend here (port 8001 free)
   PROBLEM: standby, but the site runs here (pid 24224 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here
   PROBLEM: standby, but 1 cloudflared process(es) run here: alpha-ai.uk's traffic is split between two machines
-  ok: automatic cover: alpha-serv-01's Alpha answers (0 min ago)
+  ok: automatic cover: alpha-serv-01's Alpha answers (1 min ago)
 
 === 7. Memory, disk, heaviest processes ===
-  ok: 5.2 of 15.8 GB RAM free
-  ok: C: 115 GB free
-  ok: CPU 77% (Alpha holds GPU admission at 90%)
-  Memory Compression            1,752 MB  pid 4908
-  MsMpEng                         436 MB  pid 7388
-  python                          342 MB  pid 200
-  chrome                          259 MB  pid 21952
-  python                          258 MB  pid 20248
-  powershell                      171 MB  pid 11380
-  python                          153 MB  pid 22128
-  powershell                      144 MB  pid 6964
+  ok: 2.5 of 15.8 GB RAM free
+  ok: C: 115.1 GB free
+  ok: CPU 45% (Alpha holds GPU admission at 90%)
+  llama-server                  3,565 MB  pid 22740
+  Memory Compression            1,553 MB  pid 4908
+  MsMpEng                         352 MB  pid 7388
+  chrome                          260 MB  pid 21952
+  ChatGPT                         196 MB  pid 15040
+  claude                          164 MB  pid 22632
+  powershell                      150 MB  pid 3496
+  powershell                      143 MB  pid 11380
 
 === SUMMARY ===
-  this pass took 16s
-  - NEEDS A PERSON - standby, but the site runs here (pid 24224 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 434 run(s), since 2026-12-27T07:26:12)
-  - NEEDS A PERSON - standby, but 1 cloudflared process(es) run here: alpha-ai.uk's traffic is split between two machines  (open 400 run(s), since 2026-12-27T23:56:10)
-  + fixed since last run: CPU 100% is at or above the 90% hold: no Alpha runs here, so what it costs is this machine's own work -- the agent stops asking for tunnel tasks over ALPHA_AGENT_MAX_LOAD, and the autopilot's passes and the data copy run slow
+  this pass took 13s
+  - NEEDS A PERSON - standby, but the site runs here (pid 24224 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 439 run(s), since 2026-12-27T07:26:12)
+  - NEEDS A PERSON - standby, but 1 cloudflared process(es) run here: alpha-ai.uk's traffic is split between two machines  (open 405 run(s), since 2026-12-27T23:56:10)
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
   1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
