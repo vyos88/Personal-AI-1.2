@@ -1,4 +1,4 @@
-laptop41-doctor 20270102-045602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
+laptop41-doctor 20270102-055603 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Downloads\VyoS-advance-tech-ai\software, checkout C:\services\alpha-tunnel @ c1aa43562 2026-10-12)
 
 === 0. Standby: Alpha serves from alpha-serv-01 ===
   role.json says standby since 2027-01-01T23:19:09.5465217+00:00 (alpha-standdown.ps1; the alpha-standup job serves Alpha here again)
@@ -9,21 +9,21 @@ laptop41-doctor 20270102-045602 on DESKTOP-41HPLCN  (alpha root C:\Users\Vyo\Dow
   ok: automatic cover: alpha-serv-01's Alpha answers (1 min ago)
 
 === 7. Memory, disk, heaviest processes ===
-  ok: 6.3 of 15.8 GB RAM free
+  ok: 6.6 of 15.8 GB RAM free
   ok: C: 114.7 GB free
-  ok: CPU 34% (Alpha holds GPU admission at 90%)
-  Memory Compression            1,524 MB  pid 4908
-  MsMpEng                         426 MB  pid 7388
-  chrome                          246 MB  pid 21952
-  powershell                      223 MB  pid 11380
-  copilotapphost                  198 MB  pid 16260
+  ok: CPU 9% (Alpha holds GPU admission at 90%)
+  Memory Compression            1,550 MB  pid 4908
+  MsMpEng                         328 MB  pid 7388
+  claude                          282 MB  pid 4832
+  powershell                      259 MB  pid 11380
+  chrome                          227 MB  pid 21952
   claude                          189 MB  pid 22632
-  claude                          169 MB  pid 4832
-  powershell                      168 MB  pid 6372
+  powershell                      160 MB  pid 8676
+  copilotapphost                  152 MB  pid 16260
 
 === SUMMARY ===
-  this pass took 6s
-  - NEEDS A PERSON - standby, but the site runs here (pid 20876 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 23 run(s), since 2027-01-01T23:26:20)
+  this pass took 14s
+  - NEEDS A PERSON - standby, but the site runs here (pid 20876 node.exe: ): two Alphas. Queue alpha-standdown again, or alpha-standup to serve here  (open 27 run(s), since 2027-01-01T23:26:20)
 
 === RECOMMENDATIONS (ranked; re-ranked every run) ===
   1. [hardening] Store the coordinator admin key for your user so scheduled runs include agents/keys/tasks: [Environment]::SetEnvironmentVariable('ALPHA_ADMIN_TOKEN', (Read-Host 'key'), 'User').
