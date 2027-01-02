@@ -9,11 +9,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { createHost } from '../src/host/server.js';
+import { AuthService } from '../src/host/auth/service.js';
+import { AuthStore } from '../src/host/auth/store.js';
+import { fetchJson } from '../src/common/http.js';
 import { TunnelAgent } from '../src/agent/agent.js';
 import { HandlerRegistry } from '../src/agent/handlers/index.js';
 import * as music from '../src/agent/handlers/alpha-music.js';
 import * as musicAudio from '../src/agent/handlers/alpha-music-audio.js';
-import { createMusicBridge, describeTask } from '../src/bridge/music.js';
+import { createMusicBridge, describeTask, musicPool, pickMusicMachine } from '../src/bridge/music.js';
 
 const TOKEN = 'test-token-that-is-long-enough';
 const REPO = join(import.meta.dirname, '..');
@@ -119,6 +122,111 @@ test('an unreachable coordinator is a 502, not a hang or a crash', async (t) => 
   assert.equal(body.error, 'coordinator_unreachable');
 });
 
+const finishedMusic = (over = {}) => ({
+  id: 'task_music',
+  type: 'alpha.music',
+  status: 'succeeded',
+  agentId: 'agent_secret',
+  attempts: 1,
+  declines: 0,
+  createdAt: 1_000,
+  finishedAt: 5_000,
+  error: null,
+  result: {
+    recipe: SETTINGS,
+    outputs: [{ name: 'track.wav', path: 'C:\\Users\\someone\\music\\track.wav', bytes: 4_096 }],
+    stdout: 'generator chatter',
+  },
+  ...over,
+});
+
+test('the recipe book is the ledger\'s music receipts, and only what the panel needs', async (t) => {
+  const host = await startHost(t);
+  const bridge = await startBridge(t, host.url);
+  host.receipts.record(finishedMusic({ id: 'task_old' }), { agentName: 'laptop41' });
+  host.receipts.record(
+    { ...finishedMusic(), id: 'task_codex', type: 'codex.exec', result: { recipe: { prompt: 'secret' } } },
+    { agentName: 'laptop41' },
+  );
+  host.receipts.record(
+    finishedMusic({ id: 'task_new', status: 'failed', result: null, error: { message: 'boom', code: 'x' } }),
+    { agentName: 'alpha-host' },
+  );
+
+  const { status, body } = await get(bridge, '/music/recipes');
+  assert.equal(status, 200);
+  assert.deepEqual(body.recipes, [
+    { taskId: 'task_new', status: 'failed', recipe: null, agent: 'alpha-host', outputs: [], createdAt: 1_000, finishedAt: 5_000, durationMs: 4_000 },
+    {
+      taskId: 'task_old',
+      status: 'succeeded',
+      recipe: SETTINGS,
+      agent: 'laptop41',
+      outputs: [{ name: 'track.wav', bytes: 4_096 }],
+      createdAt: 1_000,
+      finishedAt: 5_000,
+      durationMs: 4_000,
+    },
+  ]);
+  assert.doesNotMatch(JSON.stringify(body), /someone|agent_secret|secret|chatter/);
+
+  assert.equal((await get(bridge, '/music/recipes?limit=1')).body.recipes.length, 1);
+  for (const bad of ['0', '201', 'abc', '1.5']) {
+    const refused = await get(bridge, `/music/recipes?limit=${bad}`);
+    assert.equal(refused.status, 400, bad);
+    assert.equal(refused.body.error, 'bad_limit');
+  }
+});
+
+test('the fleet line lists music machines only, by name, idle time and work in hand', async (t) => {
+  const host = await startHost(t);
+  const bridge = await startBridge(t, host.url);
+  const laptop = host.registry.register({ name: 'laptop41', capabilities: ['alpha.music', 'alpha.music.audio'], remoteAddress: '100.64.0.9', userId: 'user_x' });
+  host.registry.register({ name: 'render-box', capabilities: ['alpha.render', 'echo'], remoteAddress: '100.64.0.10' });
+  host.registry.admit(laptop.id, { type: 'alpha.music', minMemoryMB: 0 });
+
+  const { status, body } = await get(bridge, '/music/fleet');
+  assert.equal(status, 200);
+  assert.equal(body.machines.length, 1);
+  const [machine] = body.machines;
+  assert.equal(machine.name, 'laptop41');
+  assert.equal(machine.inFlight, 1);
+  assert.ok(Number.isFinite(machine.idleMs) && machine.idleMs >= 0);
+  // Whatever else the registry reports, only these fields cross the bridge
+  // (`stale` once the registry reports one).
+  for (const key of Object.keys(machine)) assert.ok(['name', 'idleMs', 'inFlight', 'stale'].includes(key), key);
+  assert.doesNotMatch(JSON.stringify(body), /100\.64|user_x|agent_|render-box|alpha\.render/);
+});
+
+test('a bridge key without agents:read loses the fleet line, and only that', async (t) => {
+  const BOOTSTRAP = 'bootstrap-token-long-enough-for-tests';
+  const auth = new AuthService({ store: new AuthStore({ path: null }), bootstrapToken: BOOTSTRAP });
+  await auth.load();
+  const host = createHost({ auth });
+  const url = await listen(host.server);
+  t.after(() => host.close());
+
+  const { body: invite } = await fetchJson(`${url}/invites`, { method: 'POST', token: BOOTSTRAP, body: { email: 'o@example.test', scopes: 'admin' } });
+  await fetchJson(`${url}/invites/redeem`, { method: 'POST', body: { token: invite.token, password: 'a-perfectly-fine-password' } });
+  const { body: users } = await fetchJson(`${url}/users`, { token: BOOTSTRAP });
+  const { body: key } = await fetchJson(`${url}/keys`, {
+    method: 'POST',
+    token: BOOTSTRAP,
+    body: { userId: users.users[0].id, scopes: ['tasks:read', 'tasks:write'], name: 'music-bridge' },
+  });
+  host.receipts.record(finishedMusic(), { agentName: 'laptop41' });
+
+  const bridge = await startBridge(t, url, { token: key.token });
+  const fleet = await get(bridge, '/music/fleet');
+  assert.equal(fleet.status, 502);
+  assert.equal(fleet.body.error, 'bridge_key_rejected');
+  assert.match(fleet.body.message, /agents:read/);
+
+  const recipes = await get(bridge, '/music/recipes');
+  assert.equal(recipes.status, 200);
+  assert.equal(recipes.body.recipes.length, 1);
+});
+
 test('no CORS header: another origin cannot queue work through the bridge', async (t) => {
   const host = await startHost(t);
   const bridge = await startBridge(t, host.url);
@@ -161,6 +269,61 @@ test('task status names outputs but not paths on the generating machine', () => 
   assert.equal(describeTask({ id: 't2', status: 'leased', attempts: 1, agentId: 'agent_x', targetAgent: 'laptop41' }).agent, 'laptop41');
 });
 
+async function post2(url, path, body) {
+  const response = await fetch(`${url}${path}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  return { status: response.status, body: await response.json() };
+}
+
+test('removing vocals is refused before a track exists, with no music machine, or on someone else\'s task', async (t) => {
+  const host = await startHost(t);
+  const bridge = await startBridge(t, host.url);
+
+  const { body: queued } = await post(bridge, SETTINGS);
+  let response = await post2(bridge, `/music/tasks/${queued.taskId}/remove-vocals`);
+  assert.equal(response.status, 409);
+  assert.equal(response.body.error, 'not_ready');
+
+  const task = host.queue.get(queued.taskId);
+  Object.assign(task, { status: 'succeeded', result: { recipe: SETTINGS, outputs: [{ name: 'x.wav', bytes: 4 }] } });
+  response = await post2(bridge, `/music/tasks/${queued.taskId}/remove-vocals`);
+  assert.equal(response.status, 409);
+  assert.equal(response.body.error, 'no_music_machine');
+
+  const other = host.queue.enqueue({ type: 'codex.exec', payload: { prompt: 'secret' }, leaseMs: 60_000, maxAttempts: 1, minMemoryMB: 0, targetAgent: null });
+  assert.equal((await post2(bridge, `/music/tasks/${other.id}/remove-vocals`)).status, 404);
+  assert.equal((await post2(bridge, '/music/tasks/nope/remove-vocals')).status, 404);
+});
+
+test('removing vocals queues alpha.music.stems on the same machine that holds the track', async (t) => {
+  const host = await startHost(t);
+  const bridge = await startBridge(t, host.url, { leaseMs: 300_000 });
+
+  const { body: queued } = await post(bridge, SETTINGS);
+  const task = host.queue.get(queued.taskId);
+  Object.assign(task, {
+    status: 'succeeded',
+    targetAgent: 'music-box',
+    result: { recipe: SETTINGS, outputs: [{ name: 'track.wav', bytes: 4 }] },
+  });
+
+  const { status, body } = await post2(bridge, `/music/tasks/${queued.taskId}/remove-vocals`);
+  assert.equal(status, 202);
+  assert.equal(body.targetAgent, 'music-box');
+
+  const stemsTask = host.queue.get(body.taskId);
+  assert.equal(stemsTask.type, 'alpha.music.stems');
+  assert.equal(stemsTask.targetAgent, 'music-box');
+  assert.equal(stemsTask.leaseMs, 300_000);
+  assert.deepEqual(stemsTask.payload, { genre: 'Electronic', name: 'track.wav' });
+
+  // The bridge now reads the stems task back too, through the same GET route.
+  assert.equal((await get(bridge, `/music/tasks/${body.taskId}`)).status, 200);
+});
+
 const python = ['python3', 'python'].find((name) => spawnSync(name, ['--version']).status === 0);
 
 test('click to WAV to playback: bridge, coordinator, agent and the real generator', { skip: !python && 'no Python 3' }, async (t) => {
@@ -187,7 +350,8 @@ test('click to WAV to playback: bridge, coordinator, agent and the real generato
   const stale = join(cacheDir, 'task_old-older.wav');
   await writeFile(stale, 'RIFF');
   await utimes(stale, new Date(0), new Date(0));
-  const bridge = await startBridge(t, host.url, { targetAgent: 'music-box', cacheDir, pollMs: 20, cacheMaxTracks: 1 });
+  // The original WAV, byte for byte: MP3 has its own test (music-playback.test.js).
+  const bridge = await startBridge(t, host.url, { targetAgent: 'music-box', cacheDir, pollMs: 20, cacheMaxTracks: 1, compress: false });
   await mkdir(join(root, 'output'));
   const handlers = new HandlerRegistry([]);
   assert.equal(handlers.add(music).registered, true);
@@ -234,4 +398,48 @@ test('click to WAV to playback: bridge, coordinator, agent and the real generato
   assert.ok(Buffer.from(await ranged.arrayBuffer()).equals(original.subarray(100, 200)));
   assert.equal(host.queue.list({}).filter((task) => task.type === 'alpha.music.audio').length, 2, 'a replay re-fetched over the tunnel');
   assert.deepEqual(await readdir(cacheDir), [`${queued.taskId}-rollers_174bpm_f-minor_seed7_20s.wav`], 'the full cache kept the new track and evicted the old one');
+});
+
+// Both laptops make music: each track goes to the least busy one, and is
+// pinned there, because playback fetches the file from the machine that made it.
+test('a pool spreads tracks over the music machines and pins each one', async (t) => {
+  const host = await startHost(t);
+  const bridge = await startBridge(t, host.url, { targetAgent: 'auto' });
+  const worker = host.registry.register({ name: 'worker1', capabilities: ['alpha.music', 'alpha.music.audio'], remoteAddress: '100.64.0.9' });
+  host.registry.register({ name: 'host', capabilities: ['alpha.music', 'alpha.music.audio'], remoteAddress: '100.64.0.10' });
+  host.registry.register({ name: 'render-box', capabilities: ['alpha.render'], remoteAddress: '100.64.0.11' });
+  host.registry.admit(worker.id, { type: 'alpha.music', minMemoryMB: 0 });
+
+  const first = await post(bridge, SETTINGS);
+  assert.equal(first.status, 202);
+  assert.equal(host.queue.get(first.body.taskId).targetAgent, 'host', 'worker1 is busy, so host gets it');
+  assert.equal(first.body.targetAgent, 'host');
+});
+
+test('a named pool is kept to, and a pool with nobody attached still queues', async (t) => {
+  const host = await startHost(t);
+  host.registry.register({ name: 'stranger', capabilities: ['alpha.music'], remoteAddress: '100.64.0.12' });
+  const named = await startBridge(t, host.url, { targetAgent: 'worker1, host' });
+  const r = await post(named, SETTINGS);
+  assert.equal(r.status, 202);
+  assert.equal(host.queue.get(r.body.taskId).targetAgent, 'worker1', 'nobody named is attached: the first name, never a stranger');
+});
+
+test('choosing a music machine', () => {
+  assert.equal(musicPool('auto'), 'auto');
+  assert.equal(musicPool('AUTO'), 'auto');
+  assert.deepEqual(musicPool('worker1, host'), ['worker1', 'host']);
+  assert.equal(musicPool('worker1'), null);
+  assert.equal(musicPool(null), null);
+  const agents = [
+    { name: 'a', capabilities: ['alpha.music'], inFlight: 1, idleMs: 9 },
+    { name: 'b', capabilities: ['alpha.music'], inFlight: 0, idleMs: 1 },
+    { name: 'c', capabilities: ['alpha.music'], inFlight: 0, idleMs: 5 },
+    { name: 'd', capabilities: ['alpha.music'], inFlight: 0, idleMs: 99, stale: true },
+    { name: 'e', capabilities: ['echo'], inFlight: 0, idleMs: 99 },
+  ];
+  assert.equal(pickMusicMachine(agents, 'auto'), 'c', 'least busy, then idle longest; never stale or non-music');
+  assert.equal(pickMusicMachine(agents, ['a', 'b']), 'b');
+  assert.equal(pickMusicMachine(agents, ['e']), null);
+  assert.equal(pickMusicMachine(undefined, 'auto'), null);
 });

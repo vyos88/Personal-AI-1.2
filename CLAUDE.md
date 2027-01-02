@@ -224,6 +224,21 @@ hold that together:
   hand, a loaded agent takes work anyway — otherwise a fleet that is busy
   everywhere would never run anything.
 
+**A machine can be paused by name, and the creator's pause is final.**
+`POST /agents/pause {name, reason}` / `/agents/resume` (scope `agents:control`)
+make `registry.canAdmit` refuse every task for that name; work in flight is left
+alone, because stopping it is what `tasks:cancel` is for. Three properties, all
+in `test/pause.test.js`:
+
+- **By name, like `targetAgent`,** so a restarted laptop is still paused. Held in
+  memory like the rest of the registry: a coordinator restart lifts every pause.
+- **A pause made with admin can only be lifted with admin** (`creator_hold`), and
+  re-pausing never downgrades that. This is what lets Alpha hold an
+  `agents:read,agents:control` key as supervisor without being able to overrule
+  the person who owns the fleet. `docs/ALPHA_SUPERVISOR.md` is the runbook.
+- **Resume hands queued work out immediately** (`queue.redispatch()`); without it
+  a resumed machine waits out a whole long poll, and the test proves the wait.
+
 **A task may name its machine, and naming one narrows nothing else.**
 `targetAgent` on a task restricts the candidates to agents registered under
 that name; `registry.canAdmit` checks it first, so both `candidatesFor` and
@@ -389,6 +404,51 @@ on. Its policy lives in the pure `decide()` and is pinned by
   `dist.last-good`; it never deletes the evidence of what broke.
 - Probes send `Host: <public host>` through `node:http` because that is what
   cloudflared sends and `fetch` cannot.
+
+## Alpha's Agent Manager, seen from any machine
+
+Alpha's Agent Manager (`scripts/alpha_agent_manager.ps1` in vyos88/Alpha) runs
+on the machine that runs Alpha and is the one authority over Alpha's agents: it
+starts and stops them, holds a machine-wide mutex so a second copy exits, and
+checks an allocation before its `device-command` starts anything on another
+laptop. The owner asked to see every agent from either laptop, with no
+duplicate work and no loops between managers. That is answered here with a
+viewer, never a second manager:
+
+- **One manager, any number of viewers.** `scripts/fleet-agents.mjs` draws the
+  manager's snapshot beside the coordinator's agents and leases, in the
+  manager's own Norton layout. It sends reads and one task type,
+  `alpha.agent-manager.status`, at most one at a time and only when an attached,
+  non-silent agent offers it; a test pins that this is the whole of what it
+  sends. Installing the manager itself on a second laptop to "see" it is the
+  thing not to do: two authorities is exactly how stewards double up and
+  restart each other.
+- **The read is a handler because the HTTP route wants the owner.**
+  `/agent-manager/status` needs Alpha's owner login, which no scheduled
+  console should hold. `agent-manager-status.js` reads
+  `memory/local/agent-manager/manager-status.json` inside
+  `ALPHA_AGENT_MANAGER_ROOT`, else `ALPHA_REPO_ROOT` (the root the coordination
+  handler uses), takes no arguments, starts no process, and is opt-in.
+  `available()` declines a root with no snapshot, because the Host's records
+  standby has an `ALPHA_REPO_ROOT` too. The two roots differ on Worker1: its
+  coordination log is in `C:\Users\Vyo\Alpha-1.8`, but the live manager runs
+  from `C:\Users\Vyo\Downloads\VyoS-advance-tech-ai`, and reading the first
+  served a week-old snapshot. The stale check is what caught it.
+- **Stale is drawn as stale.** The manager rewrites its snapshot every 15 s;
+  both the handler and the viewer call it stale after two minutes, and the
+  viewer ages a kept snapshot by the time since it was read. An old snapshot
+  must never look like a live fleet.
+- **Managing across laptops is Alpha's, not this repo's.** Alpha already has
+  that half: `device-command` on the manager, `agent-control/poll` and
+  `receipt` from `alpha_agent_controller.py` on the other laptop, allowlisted
+  scripts only. A laptop takes part only if its device enrollment includes
+  `agent-control`; laptop-gj8dfmlk's 2026-10-02 enrollment left it out, which is
+  the "Managed control denied (HTTP=403)" in its supervisor log.
+
+Turn it on with `agent-manager-status` in `ALPHA_EXTRA_HANDLERS` on the machine
+that runs Alpha (plus `ALPHA_AGENT_MANAGER_ROOT` where the manager's install is
+not `ALPHA_REPO_ROOT`), then on any machine:
+`node scripts/fleet-agents.mjs --machines host=laptop-gj8dfmlk,worker1=desktop-41hplcn`.
 
 ## Adding a handler
 
@@ -649,6 +709,63 @@ by another program?" rather than as no board at all. On POSIX `/dev/serial/by-id
 supplies the label (`usb-1a86_...` is the CH340 this panel is behind) while the
 port opened is the node it resolves to.
 
+**The panel has pages, and each one is fetched only while it is on screen.**
+Five — `fleet`, `machines`, `work`, `receipts`, `panel` — rotating every
+`PAGE_INTERVAL_MS`, each sourced from the endpoint that owns its numbers
+(`/stats`, `/agents`, `/stats`, `/receipts/summary`, and nothing). Four rules
+hold it up:
+
+- **Only the visible page's endpoint is fetched.** `/stats` is polled for the
+  header regardless; `/agents` and `/receipts/summary` are read when their page
+  comes round. A wall display must not be the reason a coordinator is busy.
+- **`/agents` is parsed through a `DeserializationOption::Filter`.** The row
+  carries every field the host knows; an ESP32 parsing all of it for four
+  numbers is how a panel runs out of heap on the day a fourth laptop joins.
+- **The `panel` page needs no network**, which is the whole point of it: it is
+  what answers "is it the panel or the fleet?" when nothing is answering, and
+  it is where the board starts before a coordinator has ever replied.
+- **`Page` is an action, and the page list is mirrored from the firmware**
+  (`PANEL_PAGES` against `PAGE_NAMES`). A payload naming a page the board does
+  not have is refused on the task rather than swallowed by a board that keeps
+  showing what it was showing. `hold` stops the rotation, because somebody
+  standing in front of the machines page should not have it slide away
+  mid-sentence.
+
+The panel's key carries `agents:read` **and `tasks:read`** — the receipts page
+needs the second, both are read-only, and nothing either scope allows can queue
+work. A panel provisioned before that shows `key needs tasks:read` on that page
+instead of a confident row of zeroes.
+
+**Alpha's deck feed is three settings, and `scripts/fix-panel-host.mjs` is all
+three.** Alpha's own panel reaches its backend on a home-network address or not
+at all — never `127.0.0.1`, never a tailnet `100.x` — so `HOST` (what the
+backend binds), `ALPHA_TRUSTED_HOSTS` (read at startup; an address bound but not
+trusted answers 400, which reads as the panel's fault) and
+`ALPHA_PANEL_LAN_READ` (the route itself; off is a 404) each keep the screen
+dark on their own. The script adds this machine's address to the first two,
+turns the third on, and then makes *the request the panel makes* from that
+address, which is the only check that means anything. Three rules it follows:
+
+- **Nothing is removed.** `127.0.0.1` goes back if somebody took it out — the
+  doctor, the frontend and every local script reach the backend there — and a
+  tailnet address already listed stays, because the rest of the fleet is
+  reaching the backend through it.
+- **A missing `ALPHA_TRUSTED_HOSTS` is not invented.** Absent means the default
+  decides; writing one would quietly narrow a backend nobody asked to narrow.
+- **The duplicate that counts is the one rewritten.** dotenv takes the last
+  line, so changing an earlier one looks right in the file and does nothing —
+  the failure a reader cannot see.
+
+**Alpha has its own CrowPanel firmware, and the two are told apart on the wire.**
+`hardware/examples/crowpanel_alpha_*` in the Alpha repository holds no
+credential, polls `/panel/crowpanel/public-state` on Alpha's backend, and takes
+bare-word `STATUS` / `WIFI` / `ALPHA` commands. Same board family, so it is the
+mistake that actually happens. `converseOver` records whether anything
+*non-JSON* arrived, and `describeSilence()` turns that into the difference
+between "nothing on COM3 answered" (bootloader, wrong port, no board) and
+"something on COM3 is talking but not in this protocol" with what it said. A
+timeout that blames the cable for the other firmware costs an evening.
+
 The panel reads `GET /stats` and draws it, so it reads the host's own key names
 — `queue.byStatus.leased` is what it calls *running* — and a test pins those
 names against a real host. A key the sketch invents is not an error in
@@ -710,6 +827,12 @@ mirrors), and hands them to a Python generator. Three rules it adds:
   instrumental track is the `alpha.render` `params` mistake again. `vocals`
   must be stated either way, so the recipe always says which it is.
 - **Unknown payload keys are refused, not dropped**, for the same reason.
+- **On a ComfyUI machine, the image models leave the GPU first.** ComfyUI keeps
+  its checkpoint in VRAM between images (2.6 GB of the Host's 4 GB RTX 3050),
+  and MusicGen beside it did not fail: the driver spilled it into system RAM
+  and a track went from a minute to past twelve. `run()` posts ComfyUI's
+  `/free` before generating, best-effort and bounded at 5 s, so a ComfyUI that
+  is down never costs a track. `ALPHA_MUSIC_FREE_GPU=0` turns it off.
 
 Unlike `alpha.render`, the generator contract is defined *here*
 (`buildArgs`, pinned by tests), and so is the generator:
@@ -728,6 +851,16 @@ validates with the handler's own `validateSettings`, reads back music tasks
 only, binds loopback and sends no CORS header. It leaves `vocals` to the agent,
 since it cannot know which machine will run the task.
 
+Its two read-only routes hold to the same rules. `/music/recipes` reads the
+receipt ledger with `type=alpha.music` (tasks:read, already held), filters by
+type again itself, and passes on recipe, status, machine name, output
+names/sizes and times — no paths, no agent ids. `/music/fleet` reads `/agents`,
+which needs `agents:read`; that scope is optional, and a key without it makes
+that one route a 502 `bridge_key_rejected` naming the scope while the rest keep
+working. It lists only machines offering `alpha.music`, with name, idle time
+and in-flight count (and `stale` when the registry reports one), never ids,
+addresses, owners or other capabilities.
+
 `alpha-music-audio.js` (`alpha.music.audio`) is how a track gets heard
 somewhere other than the machine that made it, and it is shaped by two facts:
 nothing can reach into an agent, and the coordinator keeps every task result
@@ -745,12 +878,41 @@ the task's `targetAgent`, so playback needs `ALPHA_MUSIC_AGENT` on the bridge:
 an untargeted task names no machine the bridge could ask. Its `available()`
 needs only the output directory, as `alpha-render-inventory`'s does.
 
+`alpha-music-stems.js` (`alpha.music.stems`) removes the vocals from a track
+`alpha.music` already made, by stem-separating it with Demucs and keeping
+everything but the vocal stem. It is named and shaped exactly like
+`alpha.music.audio` on purpose: the payload is `{ genre, name }`, never a
+path, resolved the same way at `<output>/<genre folder>/<name>`, because a
+handler that could be told where to look is a file server with a task queue
+in front of it. The instrumental it writes — `<name's stem>.novocals<ext>` —
+lands in that same genre folder, which is the only reason this needs no new
+way to get audio back to a browser: `alpha.music.audio`'s slice pipeline
+already serves any file there by name, so the bridge's existing
+`/music/tasks/:id/audio` route plays it with no changes to that handler.
+**The track never leaves the machine that holds it.** `src/bridge/music.js`'s
+`POST /music/tasks/:id/remove-vocals` queues `alpha.music.stems` targeted at
+that same track's `targetAgent` — there is nowhere else the separation could
+run — and hands back a second task id the panel polls and plays back through
+the same two routes a generated track uses, rather than inventing a parallel
+set. Two failures it refuses to call success, both borrowed from
+`alpha.music`: a non-zero exit, and a clean exit that wrote nothing. Its
+`available()` checks the script and the output directory, the same two things
+`alpha.music`'s does, and nothing about any one track — that is `run()`'s
+question. `ALPHA_MUSIC_DRY_RUN=1` makes `scripts/remove_vocals.py` copy the
+input through unchanged instead of loading Demucs: there is no way to prove
+separation itself without a real voice to remove, so the dry run only proves
+the file moved through the pipeline, the same honesty `generate_music.py`'s
+click track has about BPM and key rather than musicality. Demucs is a second,
+separate dependency file (`scripts/requirements-stems.txt`) from MusicGen's,
+so a machine can offer either capability without the other.
+
 `alpha-coordination.js` is the reference for that case: pinned interpreter,
 pinned script that must resolve inside `ALPHA_REPO_ROOT`, allowlisted action,
 and arguments passed to `execFile` as an argv array so a message containing
 shell metacharacters is data, not syntax. Its contract is **verified against the
-real script** — all five actions and `-Paths` as one comma-joined token. The
-tests pin the exact argv, so if the script's contract changes, update
+real script** — the five original actions and `-Paths` as one comma-joined
+token on the host, and `Ack` (`-EventId`, `-Stage`) under PowerShell 7 off it.
+The tests pin the exact argv, so if the script's contract changes, update
 `buildArgs` and the expectation together.
 
 ## Testing conventions

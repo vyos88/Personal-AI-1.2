@@ -55,13 +55,17 @@ Tasks
                                                          --agent runs it on that machine and no other
                                                          (the NAME from \`agents\`), e.g. renders on the host
   coord --action <a> [--actor <n>] [--message <m>] [--paths <a,b>]
-                                                         Drive the coordination tunnel
+        [--event-id <id>] [--stage <s>]                  Drive the coordination tunnel
+                                                         (Ack answers a handoff by its event id)
   codex --prompt <text> | --prompt-file <f> [--agent <n>] [--no-wait]
                                                          Ask Codex on that machine and read its answer
                                                          (leases and waits 10 minutes; needs codex.exec there)
   tasks [--status queued|leased|succeeded|failed]        List recent tasks
 
   agents                                                 List attached agents, their free RAM, CPU load and version
+  pause --agent <n> [--reason <text>]                    Offer that machine no new work (it finishes what it runs)
+  resume --agent <n>                                     Lift a pause; an admin's pause needs an admin
+  pauses                                                 List paused machines
   stats                                                  Fleet summary: queue, capacity, how work is spread
 
 Borrowed memory
@@ -219,6 +223,8 @@ const OPTIONS = {
   actor: { type: 'string' },
   message: { type: 'string' },
   paths: { type: 'string' },
+  'event-id': { type: 'string' },
+  stage: { type: 'string' },
   'lease-ms': { type: 'string' },
   'min-memory-mb': { type: 'string' },
   agent: { type: 'string' },
@@ -366,7 +372,7 @@ export async function main(argv = process.argv.slice(2)) {
           fail('mem --action put requires --value <json>');
         }
       } else if (command === 'coord') {
-        if (!flags.action) fail('coord requires --action (Init, Claim, Post, Release or Status)');
+        if (!flags.action) fail('coord requires --action (Init, Claim, Post, Release, Status or Ack)');
         type = flags.type ?? 'alpha.coordination';
         payload = {
           action: flags.action,
@@ -376,7 +382,12 @@ export async function main(argv = process.argv.slice(2)) {
         if (flags.paths) {
           payload.paths = flags.paths.split(',').map((entry) => entry.trim()).filter(Boolean);
         }
+        if (flags['event-id']) payload.eventId = flags['event-id'];
+        if (flags.stage) payload.stage = flags.stage;
         if (!payload.actor) fail('coord requires --actor (or set ALPHA_COORDINATION_ACTOR)');
+        if (payload.action === 'Ack' && !payload.eventId) {
+          fail('coord --action Ack requires --event-id <the handoff event id from Status>');
+        }
       } else if (command === 'codex') {
         // The other coding agent, asked a question. `--prompt-file` is not a
         // convenience: these prompts are messages between agents, they run to
@@ -516,6 +527,7 @@ export async function main(argv = process.argv.slice(2)) {
         // host keeps its row (and may still place on it) until the stale sweep,
         // and a dead laptop that read as attached is exactly what this is for.
         { header: 'IDLE', value: (a) => `${Math.round(a.idleMs / 1000)}s${a.stale ? ' !' : ''}` },
+        { header: 'STATE', value: (a) => (a.paused ? 'PAUSED' : 'ok') },
       ]);
       const silent = agents.filter((a) => a.stale);
       if (silent.length) {
@@ -536,6 +548,39 @@ export async function main(argv = process.argv.slice(2)) {
             '(the suffix is each machine\'s own id). Set ALPHA_AGENT_NAME on one of them.',
         );
       }
+      return;
+    }
+
+    case 'pause':
+    case 'resume': {
+      if (!flags.agent) fail(`${command} requires --agent <name>`, { usage: true });
+      const result = await api(`/agents/${command}`, {
+        method: 'POST',
+        body: command === 'pause' ? { name: flags.agent, reason: flags.reason } : { name: flags.agent },
+      });
+      if (flags.json) return emit('', result);
+      if (command === 'pause') {
+        const p = result.pause;
+        emit(`${p.name} paused${p.creatorHold ? ' (admin hold: only an admin can resume it)' : ''}` +
+          `${p.attached ? '' : ' - not attached right now; the pause applies when it attaches'}`);
+      } else {
+        emit(`${result.resumed} resumed${result.dispatched ? `, ${result.dispatched} queued task(s) handed out` : ''}`);
+      }
+      return;
+    }
+
+    case 'pauses': {
+      const { pauses } = await api('/agents/pauses');
+      if (flags.json) return emit('', pauses);
+      if (!pauses.length) return emit('No machine is paused.');
+      table(pauses, [
+        { header: 'NAME', value: (p) => p.name },
+        { header: 'BY', value: (p) => p.by },
+        { header: 'HOLD', value: (p) => (p.creatorHold ? 'admin' : '-') },
+        { header: 'ATTACHED', value: (p) => (p.attached ? 'yes' : 'no') },
+        { header: 'SINCE', value: (p) => new Date(p.at).toISOString().slice(0, 16) },
+        { header: 'REASON', value: (p) => p.reason || '-' },
+      ]);
       return;
     }
 
@@ -882,7 +927,7 @@ async function doctor(flags) {
   const offering = (type) => agents.filter((a) => a.capabilities.includes(type)).map((a) => a.name);
   for (const [type, fix] of [
     ['codex.exec', 'on the Codex laptop: add codex-exec to ALPHA_EXTRA_HANDLERS in .env.agent and restart its agent; its log says why if it declines (docs/CODEX_BRIDGE.md)'],
-    ['alpha.music', 'on the music machine: add alpha-music,alpha-music-audio to ALPHA_EXTRA_HANDLERS in .env.agent and restart its agent (docs/HANDOFF_LAPTOP41_2026-09-30.md §3)'],
+    ['alpha.music', 'on the music machine: add alpha-music,alpha-music-audio to ALPHA_EXTRA_HANDLERS in .env.agent and restart its agent (docs/HANDOFF_LAPTOP41_2026-09-30.md §3); add alpha-music-stems too for vocal removal (needs scripts/requirements-stems.txt)'],
   ]) {
     const names = offering(type);
     if (names.length) ok(`${type} offered by ${names.join(', ')}`);
